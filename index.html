@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Balloon Pop Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Landing Page -->
+  <div class="landing-page" id="landingPage">
+    <h1>Balloon Pop Game</h1>
+    <p>Select your difficulty and type the verbs before balloons float away!</p>
+    <div class="difficulty-buttons">
+      <button class="difficulty-btn" data-level="easy">Easy</button>
+      <button class="difficulty-btn" data-level="medium">Medium</button>
+      <button class="difficulty-btn" data-level="hard">Hard</button>
+    </div>
+  </div>
+
+  <!-- Game Screen -->
+  <div class="game-screen" id="gameScreen" style="display:none;">
+    <div class="game-header">
+      <div class="score" id="score">Score: 0</div>
+      <div class="lives" id="lives">Lives: 3</div>
+      <div class="level" id="level">Level: Easy</div>
+    </div>
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="game-area" id="gameArea"></div>
+    <div class="typing-box">
+      <input type="text" id="typeInput" placeholder="Type verb here..." />
+    </div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div class="game-over" id="gameOverScreen" style="display:none;">
+    <h1 id="endTitle">Game Over!</h1>
+    <p id="finalScore">Your Score: 0</p>
+    <button id="restartBtn">Play Again</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
