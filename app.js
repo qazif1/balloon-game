@@ -868,9 +868,7 @@ const input = $('typeInput');
 // =========================================
 
 const popSound = new Audio('./pop.mp3');
-
-const bonusSound = new Audio('./bonus-pop.mp3');
-
+const bonusSound = new Audio('./pop.mp3');
 popSound.volume = 0.7;
 
 bonusSound.volume = 0.8;
