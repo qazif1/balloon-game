@@ -1,7 +1,15 @@
 
-/* ==============================
-   GLOBAL SETTINGS
-============================== */
+/* =========================================
+   PREMIUM BALLOON POP GAME
+========================================= */
+
+:root {
+  --background: #0b1120;
+  --panel: #19243c;
+  --purple: #8b5cf6;
+  --white: #ffffff;
+  --muted: #a5b4cf;
+}
 
 * {
   box-sizing: border-box;
@@ -11,10 +19,11 @@ body {
   margin: 0;
   padding: 0;
   font-family: "Segoe UI", Arial, sans-serif;
-  background: linear-gradient(180deg, #e0f2fe, #f5f3ff);
-  overflow: hidden;
+  background: var(--background);
+  color: var(--white);
   text-align: center;
-  color: #1e293b;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
 button,
@@ -22,9 +31,9 @@ input {
   font-family: inherit;
 }
 
-/* ==============================
-   LANDING PAGE & GAME OVER
-============================== */
+/* =========================================
+   LANDING PAGE
+========================================= */
 
 .landing-page,
 .game-over {
@@ -33,7 +42,7 @@ input {
   justify-content: center;
   align-items: center;
 
-  height: 100vh;
+  min-height: 100vh;
   height: 100dvh;
 
   padding: 30px;
@@ -41,181 +50,215 @@ input {
 
   background:
     radial-gradient(
-      circle at 10% 20%,
-      #ddd6fe,
-      transparent 40%
+      ellipse at 15% 20%,
+      rgba(124, 58, 237, 0.28),
+      transparent 45%
     ),
     radial-gradient(
-      circle at 90% 80%,
-      #bfdbfe,
-      transparent 40%
+      ellipse at 85% 80%,
+      rgba(37, 99, 235, 0.25),
+      transparent 45%
     ),
-    linear-gradient(135deg, #f5f3ff, #ede9fe);
-
-  color: #312e81;
+    linear-gradient(145deg, #0b1120, #19243c);
 }
+
+/* Main heading */
 
 .landing-page h1,
 .game-over h1 {
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  font-weight: 800;
-  letter-spacing: -2px;
-  margin: 0 0 20px;
+  font-size: clamp(3rem, 7vw, 6rem);
+  font-weight: 900;
+  letter-spacing: -3px;
+  line-height: 1.1;
 
-  color: #4338ca;
+  margin: 0 0 25px;
 
-  text-shadow: 0 4px 10px rgba(67, 56, 202, 0.12);
+  background: linear-gradient(
+    135deg,
+    #ffffff,
+    #c4b5fd,
+    #93c5fd
+  );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
+
+/* Instructions */
 
 .landing-page p,
 .game-over p {
-  max-width: 650px;
+  max-width: 700px;
+
   font-size: 1.3rem;
-  line-height: 1.7;
-  color: #64748b;
-  margin: 0 0 30px;
+  line-height: 1.8;
+
+  color: #b8c5dd;
+
+  margin: 0 0 35px;
 }
 
-/* ==============================
-   GENERAL BUTTONS
-============================== */
+/* =========================================
+   BUTTONS
+========================================= */
 
 button {
+  border: none;
+  border-radius: 18px;
+
+  padding: 22px 35px;
+
   font-size: 1.3rem;
   font-weight: 700;
-  padding: 18px 32px;
-
-  background: linear-gradient(135deg, #7c3aed, #4f46e5);
 
   color: white;
-  border: none;
-  border-radius: 16px;
   cursor: pointer;
 
-  box-shadow: 0 6px 0 #3730a3,
-              0 12px 25px rgba(79, 70, 229, 0.2);
+  background: linear-gradient(
+    135deg,
+    #8b5cf6,
+    #6366f1
+  );
+
+  box-shadow:
+    0 8px 0 #4338ca,
+    0 15px 35px rgba(99, 102, 241, 0.25);
 
   transition:
     transform 0.2s ease,
-    box-shadow 0.2s ease,
-    filter 0.2s ease;
+    filter 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 button:hover {
   transform: translateY(-4px);
-  filter: brightness(1.08);
+  filter: brightness(1.12);
 }
 
 button:active {
   transform: translateY(4px);
-  box-shadow: 0 2px 0 #3730a3;
 }
 
 button:focus-visible {
-  outline: 4px solid #a78bfa;
+  outline: 3px solid #ffffff;
   outline-offset: 5px;
 }
 
-/* ==============================
+/* =========================================
    DIFFICULTY BUTTONS
-============================== */
+========================================= */
 
 .difficulty-buttons {
   display: flex;
   flex-direction: column;
-  gap: 20px;
 
   width: 100%;
-  max-width: 480px;
+  max-width: 540px;
 
+  gap: 24px;
   margin-top: 15px;
 }
 
 .difficulty-btn {
+  position: relative;
+
   width: 100%;
-  min-height: 75px;
+  min-height: 85px;
 
-  font-size: 1.25rem;
-  font-weight: 700;
+  padding: 24px 30px;
 
-  padding: 20px 25px;
-  border-radius: 18px;
+  border-radius: 20px;
 
-  color: white;
-  border: none;
-  cursor: pointer;
+  font-size: 1.35rem;
+  font-weight: 750;
+
+  border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
-/* Easy - Green */
+/* Easy */
 
 .difficulty-btn[data-level="easy"] {
-  background: linear-gradient(135deg, #10b981, #059669);
+  background: linear-gradient(
+    135deg,
+    #10b981,
+    #047857
+  );
 
-  box-shadow: 0 6px 0 #047857,
-              0 10px 20px rgba(5, 150, 105, 0.2);
+  box-shadow:
+    0 7px 0 #065f46,
+    0 12px 30px rgba(16, 185, 129, 0.22);
 }
 
-/* Medium - Orange */
+/* Medium */
 
 .difficulty-btn[data-level="medium"] {
-  background: linear-gradient(135deg, #d97706, #b45309);
+  background: linear-gradient(
+    135deg,
+    #f59e0b,
+    #b45309
+  );
 
-  box-shadow: 0 6px 0 #92400e,
-              0 10px 20px rgba(217, 119, 6, 0.2);
+  box-shadow:
+    0 7px 0 #92400e,
+    0 12px 30px rgba(245, 158, 11, 0.22);
 }
 
-/* Hard - Purple */
+/* Hard */
 
 .difficulty-btn[data-level="hard"] {
-  background: linear-gradient(135deg, #9333ea, #7c3aed);
+  background: linear-gradient(
+    135deg,
+    #a855f7,
+    #6d28d9
+  );
 
-  box-shadow: 0 6px 0 #6b21a8,
-              0 10px 20px rgba(124, 58, 237, 0.2);
+  box-shadow:
+    0 7px 0 #581c87,
+    0 12px 30px rgba(139, 92, 246, 0.25);
 }
 
-/* ==============================
+/* =========================================
    GAME SCREEN
-============================== */
+========================================= */
 
 .game-screen {
   display: none;
+  flex-direction: column;
 
+  width: 100%;
   height: 100vh;
   height: 100dvh;
 
   background:
     radial-gradient(
-      circle at 15% 15%,
-      #ffffff,
-      transparent 30%
-    ),
-    linear-gradient(180deg, #e0f2fe, #bfdbfe);
-
-  flex-direction: column;
+      ellipse at 50% 45%,
+      #263a60,
+      #0b1120 85%
+    );
 }
-
-/* Keep the game layout flexible when
-   JavaScript sets display to block */
 
 .game-screen[style*="display: block"] {
   display: flex !important;
 }
 
-/* ==============================
+/* =========================================
    GAME HEADER
-============================== */
+========================================= */
 
 .game-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
 
-  gap: 12px;
-  padding: 15px 20px;
+  gap: 18px;
 
-  background: rgba(255, 255, 255, 0.9);
+  padding: 18px 25px;
 
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+  background: rgba(11, 17, 32, 0.9);
+
+  border-bottom: 1px solid
+    rgba(255, 255, 255, 0.08);
 
   flex-shrink: 0;
 }
@@ -225,80 +268,97 @@ button:focus-visible {
 .level {
   flex: 1;
 
-  padding: 14px 18px;
-  border-radius: 14px;
+  padding: 18px 20px;
 
-  font-size: 1.2rem;
+  border-radius: 16px;
+
+  background: #19243c;
+
+  font-size: 1.35rem;
   font-weight: 800;
+
+  border: 1px solid
+    rgba(255, 255, 255, 0.07);
+
+  box-shadow: 0 5px 15px
+    rgba(0, 0, 0, 0.12);
 }
 
 .score {
-  background: #dcfce7;
-  color: #166534;
+  color: #6ee7b7;
 }
 
 .lives {
-  background: #ffe4e6;
-  color: #be123c;
+  color: #fda4af;
 }
 
 .level {
-  background: #ede9fe;
-  color: #6d28d9;
+  color: #c4b5fd;
 }
 
-/* ==============================
+/* =========================================
    PROGRESS BAR
-============================== */
+========================================= */
 
 .progress-container {
-  width: 94%;
-  height: 15px;
+  width: calc(100% - 50px);
+  height: 13px;
 
-  margin: 15px auto;
+  margin: 16px auto;
 
-  background: rgba(255, 255, 255, 0.8);
-  border-radius: 50px;
+  background: #29354e;
 
+  border-radius: 100px;
   overflow: hidden;
-  flex-shrink: 0;
 
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.08);
+  flex-shrink: 0;
 }
 
 .progress-bar {
   height: 100%;
   width: 0%;
 
+  border-radius: 100px;
+
   background: linear-gradient(
     90deg,
     #6366f1,
-    #8b5cf6,
+    #a78bfa,
     #c084fc
   );
 
-  border-radius: 50px;
-  transition: width 0.4s ease;
+  box-shadow: 0 0 15px
+    rgba(167, 139, 250, 0.6);
+
+  transition: width 0.3s ease;
 }
 
-/* ==============================
+/* =========================================
    GAME AREA
-============================== */
+========================================= */
 
 .game-area {
   position: relative;
-  width: 100%;
 
+  width: 100%;
   flex: 1;
   min-height: 0;
 
   overflow: hidden;
-  background: transparent;
+
+  background-image:
+    radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.12) 1px,
+      transparent 1px
+    );
+
+  background-size: 45px 45px;
 }
 
-/* ==============================
-   BALLOON DESIGN
-============================== */
+/* =========================================
+   EXTRA LARGE BALLOONS
+========================================= */
 
 .balloon {
   position: absolute;
@@ -308,28 +368,41 @@ button:focus-visible {
   justify-content: center;
   align-items: center;
 
-  min-width: 105px;
-  height: 120px;
+  /* LARGE BALLOON SIZE */
 
-  padding: 20px 24px;
+  width: 190px;
+  min-width: 190px;
+  height: 215px;
 
-  border-radius: 48% 48% 46% 46%;
+  padding: 20px;
+
+  border-radius: 50% 50% 47% 47%;
 
   color: white;
-  font-size: 2rem;
-  font-weight: 800;
+
+  font-size: 3rem;
+  font-weight: 850;
+
+  letter-spacing: 0.5px;
 
   white-space: nowrap;
   text-align: center;
 
-  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.2);
+  text-shadow:
+    0 3px 5px rgba(0, 0, 0, 0.3);
 
-  border: 2px solid rgba(255, 255, 255, 0.5);
+  border: 2px solid
+    rgba(255, 255, 255, 0.3);
 
   box-shadow:
-    inset -8px -10px 18px rgba(0, 0, 0, 0.15),
-    inset 5px 5px 15px rgba(255, 255, 255, 0.2),
-    0 8px 15px rgba(0, 0, 0, 0.12);
+    inset 8px 10px 25px
+      rgba(255, 255, 255, 0.12),
+
+    inset -12px -15px 30px
+      rgba(0, 0, 0, 0.2),
+
+    0 15px 30px
+      rgba(0, 0, 0, 0.22);
 
   animation: floatUp 20s linear forwards;
 
@@ -337,80 +410,102 @@ button:focus-visible {
   pointer-events: none;
 }
 
-/* Glossy balloon reflection */
+/* =========================================
+   REALISTIC GLOSSY REFLECTION
+========================================= */
 
 .balloon::before {
   content: "";
 
   position: absolute;
-  top: 13%;
+
+  top: 12%;
   left: 15%;
 
   width: 20%;
-  height: 27%;
+  height: 28%;
 
-  background: rgba(255, 255, 255, 0.35);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.65),
+    rgba(255, 255, 255, 0.05)
+  );
+
   border-radius: 50%;
 
-  transform: rotate(35deg);
+  transform: rotate(32deg);
+
+  pointer-events: none;
 }
 
-/* Balloon knot */
+/* Balloon knot and string */
 
 .balloon::after {
   content: "";
 
   position: absolute;
-  bottom: -9px;
+
+  top: 100%;
   left: 50%;
 
-  width: 15px;
-  height: 12px;
-
-  background: inherit;
-
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  width: 20px;
+  height: 48px;
 
   transform: translateX(-50%);
+
+  background:
+    linear-gradient(
+      90deg,
+      transparent 46%,
+      rgba(255, 255, 255, 0.6) 46%,
+      rgba(255, 255, 255, 0.6) 54%,
+      transparent 54%
+    );
+
+  pointer-events: none;
 }
 
-/* ==============================
-   BALLOON COLOURS
-============================== */
+/* =========================================
+   PREMIUM BALLOON COLOURS
+========================================= */
 
 .red {
   background: radial-gradient(
-    circle at 30% 25%,
-    #fb7185,
+    ellipse at 28% 22%,
+    #fda4af 0%,
+    #f43f5e 35%,
     #e11d48 65%,
-    #be123c
+    #9f1239 100%
   );
 }
 
 .blue {
   background: radial-gradient(
-    circle at 30% 25%,
-    #60a5fa,
+    ellipse at 28% 22%,
+    #93c5fd 0%,
+    #3b82f6 35%,
     #2563eb 65%,
-    #1d4ed8
+    #1e3a8a 100%
   );
 }
 
 .green {
   background: radial-gradient(
-    circle at 30% 25%,
-    #34d399,
+    ellipse at 28% 22%,
+    #6ee7b7 0%,
+    #10b981 35%,
     #059669 65%,
-    #047857
+    #065f46 100%
   );
 }
 
 .yellow {
   background: radial-gradient(
-    circle at 30% 25%,
-    #fde68a,
-    #fbbf24 65%,
-    #d97706
+    ellipse at 28% 22%,
+    #fef3c7 0%,
+    #fbbf24 35%,
+    #f59e0b 65%,
+    #b45309 100%
   );
 
   color: #422006;
@@ -419,41 +514,50 @@ button:focus-visible {
 
 .purple {
   background: radial-gradient(
-    circle at 30% 25%,
-    #c084fc,
-    #9333ea 65%,
-    #7e22ce
+    ellipse at 28% 22%,
+    #ddd6fe 0%,
+    #a78bfa 35%,
+    #8b5cf6 65%,
+    #5b21b6 100%
   );
 }
 
-/* ==============================
-   BONUS BALLOON
-============================== */
+/* =========================================
+   SPECIAL GOLD BONUS BALLOON
+========================================= */
 
 .bonus {
   background: radial-gradient(
-    circle at 30% 25%,
-    #fff7cc,
-    #facc15 55%,
-    #ca8a04
+    ellipse at 28% 22%,
+    #fffbd1 0%,
+    #fde047 30%,
+    #eab308 60%,
+    #a16207 100%
   );
 
   color: #422006;
+
   text-shadow: none;
 
-  border: 4px solid #fff7b2;
+  border: 4px solid #fef08a;
 
   box-shadow:
-    0 0 15px rgba(250, 204, 21, 0.7),
-    0 0 30px rgba(250, 204, 21, 0.4),
-    inset -5px -8px 15px rgba(161, 98, 7, 0.2);
+    0 0 20px rgba(250, 204, 21, 0.6),
+    0 0 45px rgba(250, 204, 21, 0.3),
+
+    inset 5px 8px 20px
+      rgba(255, 255, 255, 0.3),
+
+    inset -10px -12px 25px
+      rgba(161, 98, 7, 0.3);
 }
 
-/* ==============================
-   BALLOON ANIMATIONS
-============================== */
+/* =========================================
+   FLOATING ANIMATION
+========================================= */
 
 @keyframes floatUp {
+
   0% {
     bottom: 0;
     opacity: 1;
@@ -469,112 +573,173 @@ button:focus-visible {
   }
 }
 
-/* Pop animation */
+/* =========================================
+   POPPING ANIMATION
+========================================= */
 
 .balloon.pop {
   animation: popEffect 0.3s ease-out forwards;
 }
 
 @keyframes popEffect {
+
   0% {
     transform: scale(1);
     opacity: 1;
   }
 
-  40% {
-    transform: scale(1.25);
-    opacity: 0.8;
+  35% {
+    transform: scale(1.15);
+    opacity: 1;
   }
 
   100% {
-    transform: scale(1.6);
+    transform: scale(1.65);
     opacity: 0;
   }
 }
 
-/* ==============================
-   TYPING BOX
-============================== */
+/* =========================================
+   TYPING AREA
+========================================= */
 
 .typing-box {
   width: 100%;
 
-  padding: 16px 20px 22px;
+  padding: 18px 25px 24px;
 
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(11, 17, 32, 0.95);
 
-  border-top: 1px solid #e2e8f0;
-
-  box-shadow: 0 -5px 25px rgba(0, 0, 0, 0.06);
+  border-top: 1px solid
+    rgba(255, 255, 255, 0.08);
 
   flex-shrink: 0;
 }
 
 .typing-box input {
   width: 100%;
-  max-width: 650px;
+  max-width: 800px;
 
-  padding: 16px 20px;
+  padding: 18px 25px;
 
-  font-size: 1.8rem;
-  font-weight: 600;
+  font-size: 2rem;
+  font-weight: 700;
+
   text-align: center;
 
-  color: #312e81;
-  background: #f8fafc;
+  color: #172033;
+  background: #ffffff;
 
-  border: 3px solid #c4b5fd;
-  border-radius: 16px;
+  border: 3px solid #8b5cf6;
+  border-radius: 18px;
 
   outline: none;
 
+  box-shadow:
+    0 0 20px rgba(139, 92, 246, 0.15);
+
   transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .typing-box input:focus {
-  border-color: #7c3aed;
+  border-color: #a78bfa;
 
-  box-shadow: 0 0 0 5px rgba(124, 58, 237, 0.12);
-
-  background: white;
+  box-shadow:
+    0 0 0 5px rgba(139, 92, 246, 0.15),
+    0 0 30px rgba(139, 92, 246, 0.25);
 }
 
 .typing-box input::placeholder {
   color: #94a3b8;
-  font-weight: 400;
+  font-weight: 500;
 }
 
-/* ==============================
+/* =========================================
    GAME OVER SCREEN
-============================== */
-
-.game-over h1 {
-  color: #6d28d9;
-}
+========================================= */
 
 #finalScore {
-  font-size: 2.2rem;
+  min-width: 300px;
+
+  padding: 30px 50px;
+
+  font-size: 2.5rem;
   font-weight: 800;
-  color: #4338ca;
 
-  background: white;
+  color: #c4b5fd;
+  background: #19243c;
 
-  padding: 25px 45px;
-  border-radius: 20px;
+  border-radius: 24px;
 
-  box-shadow: 0 10px 30px rgba(67, 56, 202, 0.1);
+  border: 1px solid
+    rgba(255, 255, 255, 0.12);
+
+  box-shadow:
+    0 15px 40px rgba(0, 0, 0, 0.25);
 }
 
 #restartBtn {
+  min-width: 260px;
   margin-top: 15px;
-  min-width: 220px;
 }
 
-/* ==============================
-   MOBILE & TABLET RESPONSIVE
-============================== */
+/* =========================================
+   LARGE DESKTOP SCREENS
+========================================= */
+
+@media (min-width: 1400px) {
+
+  .balloon {
+    width: 220px;
+    min-width: 220px;
+    height: 245px;
+
+    font-size: 3.5rem;
+  }
+
+  .game-header {
+    padding: 20px 35px;
+  }
+
+  .score,
+  .lives,
+  .level {
+    font-size: 1.5rem;
+  }
+}
+
+/* =========================================
+   TABLETS
+========================================= */
+
+@media (max-width: 900px) {
+
+  .balloon {
+    width: 155px;
+    min-width: 155px;
+    height: 180px;
+
+    font-size: 2.4rem;
+  }
+
+  .game-header {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .score,
+  .lives,
+  .level {
+    padding: 12px;
+    font-size: 1.1rem;
+  }
+}
+
+/* =========================================
+   MOBILE PHONES
+========================================= */
 
 @media (max-width: 600px) {
 
@@ -585,52 +750,52 @@ button:focus-visible {
 
   .landing-page h1,
   .game-over h1 {
-    font-size: 2.5rem;
-    letter-spacing: -1px;
+    font-size: 3rem;
+    letter-spacing: -1.5px;
   }
 
   .landing-page p {
-    font-size: 1.05rem;
+    font-size: 1.1rem;
+    line-height: 1.6;
   }
 
   .difficulty-buttons {
-    gap: 16px;
+    gap: 18px;
   }
 
   .difficulty-btn {
-    font-size: 1.05rem;
-    min-height: 65px;
-    padding: 16px;
+    min-height: 70px;
+
+    font-size: 1.1rem;
+    padding: 18px;
   }
 
   .game-header {
-    flex-wrap: wrap;
+    gap: 6px;
     padding: 10px;
-    gap: 8px;
   }
 
   .score,
   .lives,
   .level {
-    font-size: 0.95rem;
-    padding: 10px;
-  }
-
-  .level {
-    flex-basis: 100%;
+    font-size: 0.9rem;
+    padding: 12px 5px;
+    border-radius: 10px;
   }
 
   .progress-container {
+    width: 94%;
     height: 10px;
     margin: 10px auto;
   }
 
   .balloon {
-    min-width: 75px;
-    height: 90px;
+    width: 120px;
+    min-width: 120px;
+    height: 145px;
 
-    font-size: 1.4rem;
-    padding: 12px 16px;
+    font-size: 1.8rem;
+    padding: 10px;
   }
 
   .typing-box {
@@ -638,12 +803,14 @@ button:focus-visible {
   }
 
   .typing-box input {
-    font-size: 1.4rem;
     padding: 12px;
+    font-size: 1.5rem;
+    border-radius: 12px;
   }
 
   #finalScore {
-    font-size: 1.7rem;
-    padding: 20px;
+    min-width: 0;
+    font-size: 1.8rem;
+    padding: 25px;
   }
 }
