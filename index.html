@@ -1,91 +1,269 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Balloon Pop Game</title>
-  <link rel="stylesheet" href="style.css" />
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#10182f">
+
+    <meta name="description"
+          content="Improve your typing skills with letters,
+          numbers and action verbs. Learn at your own pace.">
+
+    <title>Balloon Pop | Learn & Play</title>
+
+    <link rel="stylesheet" href="style.css">
+
 </head>
 
 <body>
 
-  <!-- Landing Page -->
-  <div class="landing-page" id="landingPage">
+    <!-- =====================================
+         LANDING PAGE
+    ====================================== -->
 
-    <h1>Balloon Pop Game</h1>
+    <main id="landingPage" class="landing-page">
 
-    <p>
-      Choose your level. Type the letters, numbers or words
-      before the balloons float away!
-    </p>
+        <div class="brand-label">
+            LEARN • PRACTISE • PLAY
+        </div>
 
-    <div class="difficulty-buttons">
+        <h1>Balloon Pop</h1>
 
-      <button class="difficulty-btn" data-level="easy">
-        Easy – Alphabet (a–z)
-      </button>
+        <p class="subtitle">
+            Improve your typing skills, one balloon at a time.
+        </p>
 
-      <button class="difficulty-btn" data-level="medium">
-        Medium – Letters and Numbers (1–10)
-      </button>
+        <h2 class="section-title">
+            Choose your learning level
+        </h2>
 
-      <button class="difficulty-btn" data-level="hard">
-        Hard – Action Verbs
-      </button>
+        <div class="difficulty-buttons">
 
-    </div>
+            <!-- LEVEL 1 -->
 
-  </div>
+            <button class="difficulty-btn"
+                    data-level="lowercase"
+                    type="button">
 
-  <!-- Game Screen -->
-  <div class="game-screen" id="gameScreen" style="display:none;">
+                Level 1 — Small Letters (a–z)
 
-    <div class="game-header">
+            </button>
 
-      <div class="score" id="score">Score: 0</div>
+            <!-- LEVEL 2 -->
 
-      <div class="lives" id="lives">Lives: 3</div>
+            <button class="difficulty-btn"
+                    data-level="uppercase"
+                    type="button">
 
-      <div class="level" id="level">Level: Easy</div>
+                Level 2 — Capital Letters (A–Z)
 
-    </div>
+            </button>
 
-    <div class="progress-container">
-      <div class="progress-bar" id="progressBar"></div>
-    </div>
+            <!-- LEVEL 3 -->
 
-    <div class="game-area" id="gameArea"></div>
+            <button class="difficulty-btn"
+                    data-level="alphabet"
+                    type="button">
 
-    <div class="typing-box">
+                Level 3 — Mixed Alphabet
 
-      <input
-        type="text"
-        id="typeInput"
-        placeholder="Type here..."
-        aria-label="Type the letter, number or word"
-        autocomplete="off"
-        autocorrect="off"
-        autocapitalize="off"
-        spellcheck="false"
-      />
+            </button>
 
-    </div>
+            <!-- LEVEL 4 -->
 
-  </div>
+            <button class="difficulty-btn"
+                    data-level="numbers"
+                    type="button">
 
-  <!-- Game Over Screen -->
-  <div class="game-over" id="gameOverScreen" style="display:none;">
+                Level 4 — Numbers (1–10)
 
-    <h1 id="endTitle">Game Over!</h1>
+            </button>
 
-    <p id="finalScore">Your Score: 0</p>
+            <!-- LEVEL 5 -->
 
-    <button id="restartBtn">Play Again</button>
+            <button class="difficulty-btn"
+                    data-level="mixed"
+                    type="button">
 
-  </div>
+                Level 5 — Letters and Numbers
 
-  <script src="app.js"></script>
+            </button>
+
+            <!-- LEVEL 6 -->
+
+            <button class="difficulty-btn"
+                    data-level="verbs"
+                    type="button">
+
+                Level 6 — Action Verbs
+
+            </button>
+
+        </div>
+
+        <div class="landing-footer">
+
+            <p>
+                Six learning levels. Three speeds.
+                Learn at your own pace.
+            </p>
+
+        </div>
+
+    </main>
+
+
+    <!-- =====================================
+         SPEED SELECTION SCREEN
+
+         Automatically created by app.js.
+         Do not add another speed screen here.
+    ====================================== -->
+
+
+    <!-- =====================================
+         MAIN GAME SCREEN
+    ====================================== -->
+
+    <section id="gameScreen"
+             class="game-screen"
+             style="display: none;">
+
+        <!-- GAME HEADER -->
+
+        <header class="game-header">
+
+            <div class="score" id="score">
+                Score: 0
+            </div>
+
+            <div class="lives" id="lives">
+                Lives: 3
+            </div>
+
+            <div class="level" id="level">
+                Level: Small Letters
+            </div>
+
+            <!-- Change Level button is
+                 automatically added by app.js -->
+
+        </header>
+
+
+        <!-- PROGRESS BAR -->
+
+        <div class="progress-container"
+             aria-label="Game progress">
+
+            <div id="progressBar"
+                 class="progress-bar">
+
+            </div>
+
+        </div>
+
+
+        <!-- BALLOON PLAYING AREA -->
+
+        <div id="gameArea"
+             class="game-area"
+             aria-label="Floating balloons">
+
+            <!-- Balloons are generated by app.js -->
+
+        </div>
+
+
+        <!-- TYPING AREA -->
+
+        <div class="typing-box">
+
+            <label for="typeInput"
+                   class="typing-instruction">
+
+                Type what you see on the balloon
+
+            </label>
+
+            <input type="text"
+                   id="typeInput"
+                   placeholder="Type here..."
+                   aria-label="Type the letter, number or word"
+                   autocomplete="off"
+                   autocorrect="off"
+                   autocapitalize="off"
+                   spellcheck="false">
+
+            <div class="typing-hint">
+
+                Match capital and small letters exactly.
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================
+         GAME OVER / WIN SCREEN
+    ====================================== -->
+
+    <section id="gameOverScreen"
+             class="game-over"
+             style="display: none;">
+
+        <div class="result-label">
+
+            GAME COMPLETE
+
+        </div>
+
+        <h1 id="endTitle">
+
+            Well Done!
+
+        </h1>
+
+        <p class="result-message">
+
+            Every balloon is a step towards
+            better typing skills.
+
+        </p>
+
+        <p id="finalScore">
+
+            Your Score: 0
+
+        </p>
+
+        <button id="restartBtn"
+                type="button">
+
+            Play Again
+
+        </button>
+
+        <!-- Choose Another Level button
+             is automatically added by app.js -->
+
+    </section>
+
+
+    <!-- =====================================
+         JAVASCRIPT
+    ====================================== -->
+
+    <script src="app.js"></script>
 
 </body>
+
 </html>
