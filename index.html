@@ -1,8 +1,164 @@
+
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Balloon Pop</title><link rel="stylesheet" href="style.css"></head><body>
-<div id="landscape" aria-hidden="true"></div>
-<main id="landingPage" class="menu"><header><div class="eyebrow">LEARN ENGLISH</div><h1>Balloon <span>Pop</span></h1><p>Look. Type. Pop!</p></header><h2>Choose a level</h2><div id="levels" class="cards"></div></main>
-<section id="speedScreen" class="menu" hidden><h1 id="chosenLevel"></h1><h2>Choose your speed</h2><div id="speeds" class="cards speed-cards"></div><button id="back" class="nav">Back</button></section>
-<section id="gameScreen" hidden><header class="hud"><strong id="score">Score: 0</strong><strong id="lives">Lives: 3</strong><span id="level"></span><button id="change" class="nav">Change level</button><button id="full" class="nav">Full screen</button></header><div class="progress"><div id="progressBar"></div></div><div id="gameArea"></div><div class="typing"><label for="typeInput">Type what you see</label><input id="typeInput" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><small>Match capital and small letters exactly.</small></div></section>
-<section id="gameOverScreen" class="menu" hidden><h1 id="endTitle"></h1><p id="finalScore"></p><button id="restartBtn" class="nav">Play again</button><button id="home" class="nav">Choose a level</button></section>
-<script src="app.js"></script></body></html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Balloon Pop | Learn English</title>
+
+    <link rel="stylesheet" href="./style.css?v=5">
+
+    <script src="./app.js?v=5" defer></script>
+</head>
+
+<body>
+
+    <div id="landscape" aria-hidden="true"></div>
+
+    <!-- LANDING PAGE -->
+
+    <main id="landingPage" class="screen menu">
+
+        <header class="hero">
+
+            <div class="brand">LEARN ENGLISH</div>
+
+            <h1>Balloon <span>Pop</span></h1>
+
+            <p>Look. Type. Pop!</p>
+
+        </header>
+
+        <h2>Choose a level</h2>
+
+        <div id="levels" class="level-grid"></div>
+
+        <footer>
+            Learn English · Practise typing · Have fun
+        </footer>
+
+    </main>
+
+
+    <!-- SPEED SELECTION -->
+
+    <section id="speedScreen"
+             class="screen menu"
+             hidden>
+
+        <div class="selection-panel">
+
+            <h1 id="chosenLevel"></h1>
+
+            <h2>Choose your speed</h2>
+
+            <div id="speeds" class="speed-grid"></div>
+
+            <button id="back" class="nav-button">
+                Back
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- GAME SCREEN -->
+
+    <section id="gameScreen"
+             class="screen"
+             hidden>
+
+        <header class="game-header">
+
+            <div class="stat">
+                <small>SCORE</small>
+                <strong id="score">0</strong>
+            </div>
+
+            <div class="stat">
+                <small>LIVES</small>
+                <strong id="lives">3</strong>
+            </div>
+
+            <div id="level" class="current-level"></div>
+
+            <button id="change" class="nav-button">
+                Change level
+            </button>
+
+            <button id="full" class="nav-button">
+                Full screen
+            </button>
+
+        </header>
+
+        <div class="progress-container">
+
+            <div id="progressBar"></div>
+
+        </div>
+
+        <div id="gameArea"></div>
+
+        <div class="typing-box">
+
+            <label for="typeInput">
+                Type what you see
+            </label>
+
+            <input id="typeInput"
+                   type="text"
+                   placeholder="Type here"
+                   autocomplete="off"
+                   autocapitalize="off"
+                   autocorrect="off"
+                   spellcheck="false">
+
+            <small>
+                Match capital and small letters.
+            </small>
+
+        </div>
+
+    </section>
+
+
+    <!-- RESULTS SCREEN -->
+
+    <section id="gameOverScreen"
+             class="screen menu"
+             hidden>
+
+        <div class="result-panel">
+
+            <div class="result-star">★</div>
+
+            <h1 id="endTitle">Well done!</h1>
+
+            <p id="finalScore"></p>
+
+            <button id="restartBtn"
+                    class="primary-button">
+                Play again
+            </button>
+
+            <button id="home"
+                    class="nav-button">
+                Choose a level
+            </button>
+
+        </div>
+
+    </section>
+
+    <noscript>
+        Please enable JavaScript to play Balloon Pop.
+    </noscript>
+
+</body>
+
+</html>
