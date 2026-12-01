@@ -7,7 +7,12 @@ const letters = [
   "a", "b", "c", "d", "e", "f", "g",
   "h", "i", "j", "k", "l", "m", "n",
   "o", "p", "q", "r", "s", "t", "u",
-  "v", "w", "x", "y", "z"
+  "v", "w", "x", "y", "z",
+
+  "A", "B", "C", "D", "E", "F", "G",
+  "H", "I", "J", "K", "L", "M", "N",
+  "O", "P", "Q", "R", "S", "T", "U",
+  "V", "W", "X", "Y", "Z"
 ];
 
 const numbers = [
@@ -114,7 +119,7 @@ function setDifficulty(level) {
 
   currentLevel = level;
 
-  // EASY: Alphabet
+  // EASY: Capital and small letters
 
   if (level === "easy") {
 
@@ -126,11 +131,11 @@ function setDifficulty(level) {
 
     levelDisplay.textContent = "Level: Easy";
 
-    typeInput.placeholder = "Type the letter...";
+    typeInput.placeholder = "Type the exact letter...";
 
   }
 
-  // MEDIUM: Alphabet and Numbers
+  // MEDIUM: Letters and numbers
 
   else if (level === "medium") {
 
@@ -146,7 +151,7 @@ function setDifficulty(level) {
 
   }
 
-  // HARD: Action Verbs
+  // HARD: Action verbs
 
   else {
 
@@ -188,7 +193,7 @@ function shuffleWords() {
 }
 
 // ========================================
-// SELECT NEXT WORD
+// SELECT NEXT LETTER, NUMBER OR WORD
 // ========================================
 
 function getNextWord() {
@@ -225,7 +230,7 @@ function startGame() {
 
   typeInput.focus();
 
-  // Create the first balloon immediately
+  // Create first balloon immediately
 
   createBalloons();
 
@@ -293,7 +298,7 @@ function addBalloon() {
 
   balloon.classList.add(randomColor);
 
-  // Select letter, number or verb
+  // Select a letter, number or verb
 
   balloon.textContent = getNextWord();
 
@@ -305,24 +310,23 @@ function addBalloon() {
 
   }
 
-  // Set floating duration
+  // Set balloon floating duration
 
   balloon.style.animationDuration =
     `${balloonDuration}s`;
 
-  // Add balloon before calculating its width
+  // Add balloon before measuring its width
 
   gameArea.appendChild(balloon);
 
   // Prevent balloons from being cut off
-  // at the edges of the screen
 
   const maxLeft = Math.max(
     0,
     gameArea.clientWidth - balloon.offsetWidth - 10
   );
 
-  // Try to find a position away from other balloons
+  // Find a position away from other balloons
 
   let bestLeft = Math.random() * maxLeft;
   let bestDistance = -1;
@@ -387,14 +391,17 @@ function addBalloon() {
 
 // ========================================
 // CHECK TYPED ANSWER
+// CASE-SENSITIVE MATCHING
 // ========================================
 
 function checkAnswer(forceSubmit = false) {
 
   if (!gameActive) return;
 
-  const typedWord =
-    typeInput.value.trim().toLowerCase();
+  // Do not convert to lowercase.
+  // Capital and small letters must match exactly.
+
+  const typedWord = typeInput.value.trim();
 
   if (typedWord === "") return;
 
@@ -402,13 +409,12 @@ function checkAnswer(forceSubmit = false) {
     gameArea.querySelectorAll(".balloon:not(.pop)")
   );
 
-  // Allow students to finish longer answers.
-  // For example, typing 10 when 1 is also visible.
+  // Allow students to complete longer answers.
+  // For example, 10 when 1 is also visible.
 
   const hasLongerMatch = balloons.some(balloon => {
 
-    const word =
-      balloon.textContent.toLowerCase();
+    const word = balloon.textContent;
 
     return (
       word.startsWith(typedWord) &&
@@ -421,13 +427,11 @@ function checkAnswer(forceSubmit = false) {
     return;
   }
 
-  // Find the matching balloon
+  // Find an exact matching balloon
 
   const matchingBalloon = balloons.find(balloon => {
 
-    return (
-      balloon.textContent.toLowerCase() === typedWord
-    );
+    return balloon.textContent === typedWord;
 
   });
 
@@ -445,14 +449,12 @@ function checkAnswer(forceSubmit = false) {
 
   const possibleMatch = balloons.some(balloon => {
 
-    return balloon.textContent
-      .toLowerCase()
-      .startsWith(typedWord);
+    return balloon.textContent.startsWith(typedWord);
 
   });
 
-  // Clear incorrect letters automatically in Easy mode.
-  // In Medium and Hard, allow students to correct mistakes.
+  // Automatically clear incorrect letters in Easy mode.
+  // Allow corrections in Medium and Hard modes.
 
   if (forceSubmit) {
 
@@ -473,7 +475,9 @@ function checkAnswer(forceSubmit = false) {
 // INPUT EVENT
 // ========================================
 
-typeInput.addEventListener("input", () => {
+typeInput.addEventListener("input", event => {
+
+  if (event.isComposing) return;
 
   checkAnswer();
 
@@ -485,7 +489,11 @@ typeInput.addEventListener("input", () => {
 
 typeInput.addEventListener("keydown", event => {
 
-  if (event.key === "Enter" && gameActive) {
+  if (
+    event.key === "Enter" &&
+    gameActive &&
+    !event.isComposing
+  ) {
 
     event.preventDefault();
 
@@ -538,7 +546,7 @@ function popBalloon(balloon) {
 
   }, 300);
 
-  // Bonus balloon: 5 points
+  // Gold bonus balloon: 5 points
 
   if (balloon.classList.contains("bonus")) {
 
