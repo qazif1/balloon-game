@@ -336,15 +336,6 @@ function landscape(k, id) {
 
             </g>
 
-            <g class="slow-drift">
-
-                ${hotAir(220, 210, .85, '#e5a45c')}
-
-                ${hotAir(1250, 370, .6, '#b58bd8')}
-
-                ${hotAir(1050, 150, .4, '#ef8e95')}
-
-            </g>
 
             <g opacity=".6" class="slow-drift">
 
