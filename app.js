@@ -1,10 +1,9 @@
 
 'use strict';
 
-
-// =========================================
-// LEARNING LEVELS
-// =========================================
+// ==========================================
+// 1. LEARNING CONTENT
+// ==========================================
 
 const $ = id => document.getElementById(id);
 
@@ -74,9 +73,9 @@ const levels = [
 ];
 
 
-// =========================================
-// SPEED SETTINGS
-// =========================================
+// ==========================================
+// 2. SPEED SETTINGS
+// ==========================================
 
 const speeds = ['Easy', 'Medium', 'Hard'];
 
@@ -87,9 +86,9 @@ const maximumBalloons = [2, 3, 4];
 const targetScore = 100;
 
 
-// =========================================
-// LANDSCAPE COLOURS
-// =========================================
+// ==========================================
+// 3. LANDSCAPE COLOURS
+// ==========================================
 
 const palettes = [
 
@@ -114,21 +113,22 @@ const palettes = [
 ];
 
 const repeat = (n, fn) =>
-
     Array.from(
         { length: n },
         (_, i) => fn(i)
     ).join('');
 
 
-// =========================================
-// LANDSCAPE ILLUSTRATIONS
-// =========================================
+// ==========================================
+// 4. SVG LANDSCAPE ENGINE
+// ==========================================
 
 function landscape(k, id) {
 
     const [top, bottom, far, near, ground] =
         palettes[k];
+
+    // CLOUDS
 
     const cloud = (x, y, s) => `
 
@@ -146,6 +146,9 @@ function landscape(k, id) {
         </g>
 
     `;
+
+
+    // TREES
 
     const tree = (x, y, s, c) => `
 
@@ -172,6 +175,9 @@ function landscape(k, id) {
         </g>
 
     `;
+
+
+    // FLOATING ISLANDS
 
     const island = (x, y, s) => `
 
@@ -215,6 +221,9 @@ function landscape(k, id) {
 
     `;
 
+
+    // FISH
+
     const fish = (x, y, s, c) => `
 
         <g transform="translate(${x} ${y}) scale(${s})"
@@ -230,6 +239,9 @@ function landscape(k, id) {
         </g>
 
     `;
+
+
+    // DECORATIVE HOT-AIR BALLOONS
 
     const hotAir = (x, y, s, c) => `
 
@@ -265,9 +277,9 @@ function landscape(k, id) {
     let art = '';
 
 
-// =========================================
+// ==========================================
 // LEVEL 1 — SKY AND FLOATING ISLANDS
-// =========================================
+// ==========================================
 
     if (k === 0) {
 
@@ -347,9 +359,9 @@ function landscape(k, id) {
     }
 
 
-// =========================================
+// ==========================================
 // LEVEL 2 — MOUNTAINS AND LAKE
-// =========================================
+// ==========================================
 
     if (k === 1) {
 
@@ -431,9 +443,9 @@ function landscape(k, id) {
     }
 
 
-// =========================================
+// ==========================================
 // LEVEL 3 — UNDERWATER
-// =========================================
+// ==========================================
 
     if (k === 2) {
 
@@ -516,9 +528,9 @@ function landscape(k, id) {
     }
 
 
-// =========================================
+// ==========================================
 // LEVEL 4 — DESERT
-// =========================================
+// ==========================================
 
     if (k === 3) {
 
@@ -607,9 +619,9 @@ function landscape(k, id) {
     }
 
 
-// =========================================
+// ==========================================
 // LEVEL 5 — SPACE
-// =========================================
+// ==========================================
 
     if (k === 4) {
 
@@ -680,9 +692,9 @@ function landscape(k, id) {
     }
 
 
-// =========================================
+// ==========================================
 // LEVEL 6 — FOREST AND WATERFALL
-// =========================================
+// ==========================================
 
     if (k === 5) {
 
@@ -760,9 +772,7 @@ function landscape(k, id) {
     }
 
 
-// =========================================
-// COMPLETE SVG LANDSCAPE
-// =========================================
+    // COMPLETE SVG
 
     return `
 
@@ -801,22 +811,21 @@ function landscape(k, id) {
 }
 
 
-// =========================================
-// DISPLAY LANDSCAPE
-// =========================================
+// ==========================================
+// 5. DISPLAY LANDSCAPE
+// ==========================================
 
 function setLandscape(index) {
 
     $('landscape').innerHTML =
-
         landscape(index, 'mainLandscape');
 
 }
 
 
-// =========================================
-// SCREEN MANAGEMENT
-// =========================================
+// ==========================================
+// 6. SCREEN MANAGEMENT
+// ==========================================
 
 const screens = [
 
@@ -838,9 +847,9 @@ function showScreen(id) {
 }
 
 
-// =========================================
-// GAME VARIABLES
-// =========================================
+// ==========================================
+// 7. GAME VARIABLES
+// ==========================================
 
 let selectedLevel = 0;
 
@@ -858,17 +867,23 @@ let wordPool = [];
 
 let nextSpawn = 0;
 
+let voiceEnabled = true;
+
 const area = $('gameArea');
 
 const input = $('typeInput');
 
 
-// =========================================
-// SOUND EFFECTS
-// =========================================
+// ==========================================
+// 8. POPPING SOUND
+// ==========================================
+
+// Both balloons use the existing pop.mp3 file.
 
 const popSound = new Audio('./pop.mp3');
+
 const bonusSound = new Audio('./pop.mp3');
+
 popSound.volume = 0.7;
 
 bonusSound.volume = 0.8;
@@ -877,16 +892,303 @@ function playSound(bonus) {
 
     const audio = bonus ? bonusSound : popSound;
 
-    audio.currentTime = 0;
+    try {
 
-    audio.play().catch(() => {});
+        audio.currentTime = 0;
+
+        audio.play().catch(() => {});
+
+    } catch (error) {
+
+        console.warn('Pop sound unavailable.');
+
+    }
 
 }
 
 
-// =========================================
-// CREATE LEVEL CARDS
-// =========================================
+// ==========================================
+// 9. AUSTRALIAN ENGLISH PRONUNCIATION
+// ==========================================
+
+const speechSupported =
+
+    'speechSynthesis' in window
+
+    && 'SpeechSynthesisUtterance' in window;
+
+let englishVoice = null;
+
+let currentSpeech = null;
+
+
+// Choose the best available English voice.
+
+function loadVoices() {
+
+    if (!speechSupported) return;
+
+    const voices = window.speechSynthesis.getVoices();
+
+    englishVoice =
+
+        voices.find(v =>
+
+            v.lang.toLowerCase() === 'en-au'
+
+        )
+
+        || voices.find(v =>
+
+            v.lang.toLowerCase() === 'en-gb'
+
+        )
+
+        || voices.find(v =>
+
+            v.lang.toLowerCase().startsWith('en')
+
+        )
+
+        || null;
+
+}
+
+if (speechSupported) {
+
+    loadVoices();
+
+    window.speechSynthesis.addEventListener(
+
+        'voiceschanged',
+
+        loadVoices
+
+    );
+
+}
+
+
+// Explicit letter names for clearer pronunciation.
+
+const letterNames = {
+
+    a: 'ay',
+    b: 'bee',
+    c: 'see',
+    d: 'dee',
+    e: 'ee',
+    f: 'eff',
+    g: 'jee',
+    h: 'aitch',
+    i: 'eye',
+    j: 'jay',
+    k: 'kay',
+    l: 'ell',
+    m: 'em',
+    n: 'en',
+    o: 'oh',
+    p: 'pee',
+    q: 'cue',
+    r: 'ar',
+    s: 'ess',
+    t: 'tee',
+    u: 'you',
+    v: 'vee',
+    w: 'double you',
+    x: 'ex',
+    y: 'why',
+    z: 'zed'
+
+};
+
+
+// Number pronunciation.
+
+const numberNames = {
+
+    '1': 'one',
+    '2': 'two',
+    '3': 'three',
+    '4': 'four',
+    '5': 'five',
+    '6': 'six',
+    '7': 'seven',
+    '8': 'eight',
+    '9': 'nine',
+    '10': 'ten'
+
+};
+
+
+// Convert letters and numbers into spoken text.
+
+function getPronunciation(word) {
+
+    const text = String(word).trim();
+
+    const lowercase = text.toLowerCase();
+
+    if (/^[a-z]$/i.test(text)) {
+
+        return letterNames[lowercase];
+
+    }
+
+    if (numberNames[text]) {
+
+        return numberNames[text];
+
+    }
+
+    // Use the verb pronunciation of read and close.
+
+    if (lowercase === 'read') return 'reed';
+
+    if (lowercase === 'close') return 'cloze';
+
+    return text;
+
+}
+
+
+// Speak a letter, number or action word.
+
+function speakWord(word) {
+
+    if (!speechSupported || !voiceEnabled) return;
+
+    if (!gameActive) return;
+
+    try {
+
+        window.speechSynthesis.cancel();
+
+        loadVoices();
+
+        const speech = new SpeechSynthesisUtterance(
+
+            getPronunciation(word)
+
+        );
+
+        speech.lang = englishVoice
+
+            ? englishVoice.lang
+
+            : 'en-AU';
+
+        speech.rate = 0.8;
+
+        speech.pitch = 1;
+
+        speech.volume = 1;
+
+        if (englishVoice) {
+
+            speech.voice = englishVoice;
+
+        }
+
+        currentSpeech = speech;
+
+        window.speechSynthesis.speak(speech);
+
+    } catch (error) {
+
+        console.warn('Pronunciation unavailable.');
+
+    }
+
+}
+
+
+// Stop pronunciation when leaving the game.
+
+function stopSpeaking() {
+
+    if (speechSupported) {
+
+        window.speechSynthesis.cancel();
+
+    }
+
+    currentSpeech = null;
+
+}
+
+
+// ==========================================
+// 10. SOUND ON/OFF BUTTON
+// ==========================================
+
+// Created automatically.
+// No HTML changes required.
+
+const soundButton = document.createElement('button');
+
+soundButton.type = 'button';
+
+soundButton.id = 'soundToggle';
+
+soundButton.className = 'nav-button';
+
+soundButton.textContent = 'Voice: On';
+
+soundButton.setAttribute('aria-pressed', 'true');
+
+soundButton.hidden = !speechSupported;
+
+const gameHeader = document.querySelector('.game-header');
+
+if (gameHeader) {
+
+    gameHeader.appendChild(soundButton);
+
+}
+
+soundButton.addEventListener('click', () => {
+
+    voiceEnabled = !voiceEnabled;
+
+    soundButton.textContent = voiceEnabled
+
+        ? 'Voice: On'
+
+        : 'Voice: Off';
+
+    soundButton.setAttribute(
+
+        'aria-pressed',
+
+        String(voiceEnabled)
+
+    );
+
+    if (!voiceEnabled) {
+
+        stopSpeaking();
+
+    } else {
+
+        const balloons = getBalloons();
+
+        if (balloons.length) {
+
+            speakWord(balloons[0].textContent);
+
+        }
+
+    }
+
+    input.focus();
+
+});
+
+
+// ==========================================
+// 11. CREATE LANDING PAGE CARDS
+// ==========================================
 
 levels.forEach((level, index) => {
 
@@ -938,38 +1240,40 @@ levels.forEach((level, index) => {
 });
 
 
-// =========================================
-// CREATE SPEED BUTTONS
-// =========================================
-
-
-// =========================================
-// CREATE SPEED BUTTONS
-// =========================================
+// ==========================================
+// 12. ILLUSTRATED SPEED SELECTION
+// ==========================================
 
 speeds.forEach((name, index) => {
 
     const button = document.createElement('button');
 
     button.type = 'button';
+
     button.className = 'speed-card';
 
     const colors = [
+
         '#37a77b',
         '#e8a12c',
         '#d95869'
+
     ];
 
     const backgrounds = [
+
         '#e5f8ec',
         '#fff4da',
         '#ffe9eb'
+
     ];
 
     const descriptions = [
+
         'Slow',
         'Normal',
         'Fast'
+
     ];
 
     const color = colors[index];
@@ -977,8 +1281,11 @@ speeds.forEach((name, index) => {
     button.style.setProperty('--color', color);
 
     button.style.setProperty(
+
         '--card-bg',
+
         backgrounds[index]
+
     );
 
     button.innerHTML = `
@@ -1012,7 +1319,8 @@ speeds.forEach((name, index) => {
                     <ellipse cx="30" cy="65"
                              rx="28" ry="10"/>
 
-                    <circle cx="30" cy="55" r="15"/>
+                    <circle cx="30" cy="55"
+                            r="15"/>
 
                     <ellipse cx="170" cy="125"
                              rx="30" ry="10"/>
@@ -1076,11 +1384,15 @@ speeds.forEach((name, index) => {
         </div>
 
         <strong class="speed-name">
+
             ${name}
+
         </strong>
 
         <span class="speed-description">
+
             ${descriptions[index]}
+
         </span>
 
     `;
@@ -1098,9 +1410,9 @@ speeds.forEach((name, index) => {
 });
 
 
-// =========================================
-// ACTIVE BALLOONS
-// =========================================
+// ==========================================
+// 13. ACTIVE BALLOONS
+// ==========================================
 
 function getBalloons() {
 
@@ -1113,9 +1425,9 @@ function getBalloons() {
 }
 
 
-// =========================================
-// RANDOMISE WORDS
-// =========================================
+// ==========================================
+// 14. RANDOMISE WORDS
+// ==========================================
 
 function shuffleWords() {
 
@@ -1123,7 +1435,11 @@ function shuffleWords() {
 
     for (let i = wordPool.length - 1; i > 0; i--) {
 
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = Math.floor(
+
+            Math.random() * (i + 1)
+
+        );
 
         [wordPool[i], wordPool[j]] =
 
@@ -1134,9 +1450,9 @@ function shuffleWords() {
 }
 
 
-// =========================================
-// STOP GAME
-// =========================================
+// ==========================================
+// 15. STOP GAME
+// ==========================================
 
 function stopGame() {
 
@@ -1146,6 +1462,8 @@ function stopGame() {
 
     timer = null;
 
+    stopSpeaking();
+
     area.replaceChildren();
 
     input.value = '';
@@ -1153,9 +1471,9 @@ function stopGame() {
 }
 
 
-// =========================================
-// RETURN TO LANDING PAGE
-// =========================================
+// ==========================================
+// 16. RETURN TO LANDING PAGE
+// ==========================================
 
 function goHome() {
 
@@ -1168,9 +1486,9 @@ function goHome() {
 }
 
 
-// =========================================
-// UPDATE SCORE AND LIVES
-// =========================================
+// ==========================================
+// 17. UPDATE SCORE AND LIVES
+// ==========================================
 
 function updateScore() {
 
@@ -1180,14 +1498,20 @@ function updateScore() {
 
     $('progressBar').style.width =
 
-        Math.min(score / targetScore * 100, 100) + '%';
+        Math.min(
+
+            score / targetScore * 100,
+
+            100
+
+        ) + '%';
 
 }
 
 
-// =========================================
-// START GAME
-// =========================================
+// ==========================================
+// 18. START GAME
+// ==========================================
 
 function startGame() {
 
@@ -1226,9 +1550,9 @@ function startGame() {
 }
 
 
-// =========================================
-// CREATE BALLOONS
-// =========================================
+// ==========================================
+// 19. CREATE BALLOONS
+// ==========================================
 
 function spawnBalloon() {
 
@@ -1245,7 +1569,7 @@ function spawnBalloon() {
     ) return;
 
 
-    // Choose a random word.
+    // Select a random word.
 
     if (!wordPool.length) {
 
@@ -1290,6 +1614,10 @@ function spawnBalloon() {
 
     balloon.textContent = word;
 
+    balloon.style.cursor = 'pointer';
+
+    balloon.title = 'Click to listen';
+
 
     // Golden bonus balloon.
 
@@ -1300,7 +1628,7 @@ function spawnBalloon() {
     }
 
 
-    // Set readable font size.
+    // Large readable text.
 
     balloon.style.fontSize =
 
@@ -1315,7 +1643,7 @@ function spawnBalloon() {
                 : 'clamp(28px, 3.5vw, 48px)';
 
 
-    // Set balloon speed.
+    // Balloon speed.
 
     balloon.style.animationDuration =
 
@@ -1330,7 +1658,42 @@ function spawnBalloon() {
     fitText(balloon);
 
 
-    // Balloon escapes.
+    // NEW: Automatically pronounce the balloon.
+
+    speakWord(word);
+
+
+    // NEW: Click a balloon to hear it again.
+
+    balloon.addEventListener('click', () => {
+
+        if (
+
+            gameActive
+
+            && !balloon.classList.contains('pop')
+
+        ) {
+
+            speakWord(word);
+
+            input.focus();
+
+        }
+
+    });
+
+
+    // Prevent clicking from losing typing focus.
+
+    balloon.addEventListener('mousedown', event => {
+
+        event.preventDefault();
+
+    });
+
+
+    // Lose a life when a balloon escapes.
 
     balloon.addEventListener('animationend', event => {
 
@@ -1367,9 +1730,9 @@ function spawnBalloon() {
 }
 
 
-// =========================================
-// BALLOON POSITIONING
-// =========================================
+// ==========================================
+// 20. BALLOON POSITIONING
+// ==========================================
 
 function positionBalloon(balloon, others) {
 
@@ -1426,9 +1789,9 @@ function positionBalloon(balloon, others) {
 }
 
 
-// =========================================
-// FIT WORD INSIDE BALLOON
-// =========================================
+// ==========================================
+// 21. FIT TEXT INSIDE BALLOONS
+// ==========================================
 
 function fitText(balloon) {
 
@@ -1465,9 +1828,9 @@ function fitText(balloon) {
 }
 
 
-// =========================================
-// CHECK ANSWER
-// =========================================
+// ==========================================
+// 22. CHECK TYPED ANSWERS
+// ==========================================
 
 function checkAnswer(force = false) {
 
@@ -1480,24 +1843,21 @@ function checkAnswer(force = false) {
     const balloons = getBalloons();
 
 
-    // Allow typing 10 when 1 is also visible.
+    // Allow students to type 10
+    // when 1 is also visible.
 
-    if (
+    const longerMatch = balloons.some(balloon =>
 
-        !force
+        balloon.textContent.startsWith(typed)
 
-        && balloons.some(balloon =>
+        && balloon.textContent.length > typed.length
 
-            balloon.textContent.startsWith(typed)
+    );
 
-            && balloon.textContent.length > typed.length
-
-        )
-
-    ) return;
+    if (!force && longerMatch) return;
 
 
-    // Exact matching.
+    // Exact case-sensitive matching.
 
     const matching = balloons.find(
 
@@ -1516,25 +1876,15 @@ function checkAnswer(force = false) {
     }
 
 
-    // Clear incorrect single letters.
+    // Clear incorrect typing automatically.
 
-    if (
+    const validPrefix = balloons.some(balloon =>
 
-        force
+        balloon.textContent.startsWith(typed)
 
-        || (
+    );
 
-            selectedLevel < 3
-
-            && !balloons.some(balloon =>
-
-                balloon.textContent.startsWith(typed)
-
-            )
-
-        )
-
-    ) {
+    if (force || !validPrefix) {
 
         input.value = '';
 
@@ -1543,9 +1893,9 @@ function checkAnswer(force = false) {
 }
 
 
-// =========================================
-// POP BALLOON
-// =========================================
+// ==========================================
+// 23. POP BALLOON
+// ==========================================
 
 function popBalloon(balloon) {
 
@@ -1562,7 +1912,7 @@ function popBalloon(balloon) {
     const y = rect.top - areaRect.top + rect.height / 2;
 
 
-    // Freeze the balloon before popping.
+    // Freeze balloon before popping.
 
     balloon.style.bottom = getComputedStyle(balloon).bottom;
 
@@ -1571,7 +1921,7 @@ function popBalloon(balloon) {
     setTimeout(() => balloon.remove(), 300);
 
 
-    // Popping particles.
+    // Colourful particles.
 
     const particleColors = [
 
@@ -1680,9 +2030,9 @@ function popBalloon(balloon) {
 }
 
 
-// =========================================
-// GAME OVER
-// =========================================
+// ==========================================
+// 24. GAME OVER
+// ==========================================
 
 function finishGame(win) {
 
@@ -1707,9 +2057,9 @@ function finishGame(win) {
 }
 
 
-// =========================================
-// WINNING CONFETTI
-// =========================================
+// ==========================================
+// 25. WINNING CONFETTI
+// ==========================================
 
 function celebrate() {
 
@@ -1743,9 +2093,9 @@ function celebrate() {
 }
 
 
-// =========================================
-// KEYBOARD EVENTS
-// =========================================
+// ==========================================
+// 26. KEYBOARD EVENTS
+// ==========================================
 
 input.addEventListener('input', event => {
 
@@ -1782,9 +2132,9 @@ input.addEventListener('keydown', event => {
 });
 
 
-// =========================================
-// NAVIGATION BUTTONS
-// =========================================
+// ==========================================
+// 27. NAVIGATION BUTTONS
+// ==========================================
 
 $('back').addEventListener('click', goHome);
 
@@ -1795,9 +2145,9 @@ $('home').addEventListener('click', goHome);
 $('restartBtn').addEventListener('click', startGame);
 
 
-// =========================================
-// FULL SCREEN
-// =========================================
+// ==========================================
+// 28. FULL SCREEN
+// ==========================================
 
 if (!document.documentElement.requestFullscreen) {
 
@@ -1842,9 +2192,9 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 
-// =========================================
-// RESPONSIVE POSITIONING
-// =========================================
+// ==========================================
+// 29. RESPONSIVE BALLOON POSITIONING
+// ==========================================
 
 window.addEventListener('resize', () => {
 
@@ -1873,13 +2223,13 @@ window.addEventListener('resize', () => {
 });
 
 
-// =========================================
-// INITIALISE GAME
-// =========================================
+// ==========================================
+// 30. INITIALISE GAME
+// ==========================================
 
 goHome();
 
 
-// =========================================
+// ==========================================
 // END OF BALLOON POP
-// =========================================
+// ==========================================
