@@ -78,7 +78,7 @@ const levels = [
 // SPEED SETTINGS
 // =========================================
 
-const speeds = ['Slow', 'Medium', 'Fast'];
+const speeds = ['Easy', 'Medium', 'Hard'];
 
 const intervals = [12000, 8000, 5000];
 
@@ -942,32 +942,146 @@ levels.forEach((level, index) => {
 // CREATE SPEED BUTTONS
 // =========================================
 
+
+// =========================================
+// CREATE SPEED BUTTONS
+// =========================================
+
 speeds.forEach((name, index) => {
 
     const button = document.createElement('button');
 
     button.type = 'button';
-
     button.className = 'speed-card';
 
+    const colors = [
+        '#37a77b',
+        '#e8a12c',
+        '#d95869'
+    ];
+
+    const backgrounds = [
+        '#e5f8ec',
+        '#fff4da',
+        '#ffe9eb'
+    ];
+
+    const descriptions = [
+        'Slow',
+        'Normal',
+        'Fast'
+    ];
+
+    const color = colors[index];
+
+    button.style.setProperty('--color', color);
+
     button.style.setProperty(
-
-        '--color',
-
-        ['#258263', '#b08028', '#b34d59'][index]
-
+        '--card-bg',
+        backgrounds[index]
     );
 
     button.innerHTML = `
 
-        <span class="speed-icon"
-              aria-hidden="true">
+        <div class="speed-art">
 
-            ${'●'.repeat(index + 1)}
+            <svg viewBox="0 0 200 220"
+                 aria-hidden="true">
 
+                <defs>
+
+                    <radialGradient
+                        id="speedBalloon${index}"
+                        cx="30%" cy="25%" r="80%">
+
+                        <stop offset="0%"
+                              stop-color="white"/>
+
+                        <stop offset="45%"
+                              stop-color="${color}"/>
+
+                        <stop offset="100%"
+                              stop-color="${color}"/>
+
+                    </radialGradient>
+
+                </defs>
+
+                <g fill="white" opacity=".8">
+
+                    <ellipse cx="30" cy="65"
+                             rx="28" ry="10"/>
+
+                    <circle cx="30" cy="55" r="15"/>
+
+                    <ellipse cx="170" cy="125"
+                             rx="30" ry="10"/>
+
+                </g>
+
+                <g class="speed-balloon">
+
+                    <path d="
+                        M100 15
+                        C0 15 15 135 78 165
+                        L122 165
+                        C185 135 200 15 100 15Z
+                    " fill="url(#speedBalloon${index})"/>
+
+                    <path d="
+                        M100 15
+                        C45 45 50 125 85 165
+
+                        M100 15
+                        C155 45 150 125 115 165
+                    " fill="none"
+                       stroke="white"
+                       stroke-width="3"
+                       opacity=".45"/>
+
+                    <ellipse cx="65" cy="55"
+                             rx="17" ry="25"
+                             fill="white"
+                             opacity=".3"/>
+
+                    <text x="100" y="105"
+                          font-size="58"
+                          font-weight="bold"
+                          text-anchor="middle"
+                          fill="white">a</text>
+
+                    <path d="
+                        M78 165 L84 192
+                        M122 165 L116 192
+                    " fill="none"
+                       stroke="#896442"
+                       stroke-width="4"/>
+
+                    <rect x="76" y="190"
+                          width="48" height="25"
+                          rx="5"
+                          fill="#ad794a"/>
+
+                    <path d="
+                        M84 192 V212
+                        M96 192 V212
+                        M108 192 V212
+                    " stroke="#d4a572"
+                       stroke-width="3"/>
+
+                </g>
+
+            </svg>
+
+        </div>
+
+        <strong class="speed-name">
+            ${name}
+        </strong>
+
+        <span class="speed-description">
+            ${descriptions[index]}
         </span>
-
-        ${name}
 
     `;
 
