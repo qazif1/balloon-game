@@ -1,1694 +1,1343 @@
 
-// ============================================
-// BALLOON POP — WORLD ADVENTURE
-// ============================================
+'use strict';
 
-
-// ============================================
+// ==========================================
 // 1. LEARNING CONTENT
-// ============================================
+// ==========================================
 
-const lowercase = [..."abcdefghijklmnopqrstuvwxyz"];
+const $ = id => document.getElementById(id);
 
-const uppercase = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+const lower = [...'abcdefghijklmnopqrstuvwxyz'];
+
+const upper = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 
 const numbers = Array.from(
     { length: 10 },
     (_, i) => String(i + 1)
 );
 
-const verbs = [
-    "close", "dance", "draw", "drink",
-    "eat", "jump", "listen", "open",
-    "play", "read", "run", "sing",
-    "sit", "sleep", "stand", "swim",
-    "walk", "wash", "write", "cook"
+const levels = [
+    ['Small Letters', 'a b c', lower],
+    ['Capital Letters', 'A B C', upper],
+    ['Mixed Letters', 'a B c', [...lower, ...upper]],
+    ['Numbers', '1 2 3', numbers],
+    ['Letters and Numbers', 'A 5 b',
+        [...lower, ...upper, ...numbers]],
+    ['Action Words', 'cook',
+        'close dance draw drink eat jump listen open play read run sing sit sleep stand swim walk wash write cook'.split(' ')]
 ];
 
 
-// ============================================
-// 2. ADVENTURE WORLDS
-// ============================================
+// ==========================================
+// 2. SPEED SETTINGS
+// ==========================================
 
-const levels = {
+const speeds = ['Slow', 'Medium', 'Fast'];
 
-    lowercase: {
-        number: "01",
-        name: "Small Letters",
-        world: "Sky Paradise",
-        description: "Explore the floating islands.",
-        image: "images/sky.webp",
-        gradient: "linear-gradient(160deg, #2586b5, #a7e4df, #367e68)",
-        color: "#7dd3fc",
-        example: "a b c",
-        words: lowercase,
-        instruction: "Type the small letter...",
-        duration: {
-            slow: 40,
-            medium: 30,
-            fast: 20
-        }
-    },
+const durations = [
+    [40, 30, 20],
+    [40, 30, 20],
+    [40, 30, 20],
+    [40, 30, 20],
+    [45, 35, 25],
+    [60, 45, 30]
+];
 
-    uppercase: {
-        number: "02",
-        name: "Capital Letters",
-        world: "Mountain Peaks",
-        description: "Journey through the mountains.",
-        image: "images/mountain.webp",
-        gradient: "linear-gradient(160deg, #397db3, #d4e7ed, #376d53)",
-        color: "#bae6fd",
-        example: "A B C",
-        words: uppercase,
-        instruction: "Type the capital letter...",
-        duration: {
-            slow: 40,
-            medium: 30,
-            fast: 20
-        }
-    },
+const intervals = [12000, 8000, 5000];
 
-    alphabet: {
-        number: "03",
-        name: "Mixed Alphabet",
-        world: "Ocean World",
-        description: "Discover the underwater world.",
-        image: "images/ocean.webp",
-        gradient: "linear-gradient(160deg, #59d7dc, #157f9e, #082d55)",
-        color: "#5eead4",
-        example: "a B c",
-        words: [...lowercase, ...uppercase],
-        instruction: "Type the exact letter...",
-        duration: {
-            slow: 40,
-            medium: 30,
-            fast: 20
-        }
-    },
 
-    numbers: {
-        number: "04",
-        name: "Numbers",
-        world: "Golden Desert",
-        description: "Travel across the golden dunes.",
-        image: "images/desert.webp",
-        gradient: "linear-gradient(160deg, #e88b65, #ffe3a3, #ae713d)",
-        color: "#fcd34d",
-        example: "1 2 3",
-        words: numbers,
-        instruction: "Type the number...",
-        duration: {
-            slow: 40,
-            medium: 30,
-            fast: 20
-        }
-    },
+// ==========================================
+// 3. LANDSCAPE COLOURS
+// ==========================================
 
-    mixed: {
-        number: "05",
-        name: "Letters and Numbers",
-        world: "Space Galaxy",
-        description: "Explore the stars and planets.",
-        image: "images/space.webp",
-        gradient: "linear-gradient(160deg, #100d35, #594195, #201a43)",
-        color: "#c4b5fd",
-        example: "A 5 b",
-        words: [
-            ...lowercase,
-            ...uppercase,
-            ...numbers
-        ],
-        instruction: "Type the letter or number...",
-        duration: {
-            slow: 45,
-            medium: 35,
-            fast: 25
-        }
-    },
+const palettes = [
+    ['#278cc9', '#d1f5ef', '#83b9cf', '#449c9c', '#246e69'],
+    ['#448ac5', '#e6f4ef', '#a2b8d1', '#638e85', '#285c51'],
+    ['#48cbd9', '#07365c', '#278da6', '#176a85', '#10485e'],
+    ['#d97565', '#ffe6ab', '#e9b777', '#ce8e4c', '#a86a40'],
+    ['#17133e', '#594b98', '#65538d', '#423568', '#241c47'],
+    ['#69b8b4', '#e3f4c3', '#87b9a1', '#438d73', '#185747']
+];
 
-    verbs: {
-        number: "06",
-        name: "Action Verbs",
-        world: "Secret Forest",
-        description: "Discover words in the forest.",
-        image: "images/forest.webp",
-        gradient: "linear-gradient(160deg, #79bcb0, #a5d6a1, #185747)",
-        color: "#86efac",
-        example: "cook",
-        words: verbs,
-        instruction: "Type the word...",
-        duration: {
-            slow: 60,
-            medium: 45,
-            fast: 30
-        }
+const repeat = (n, fn) =>
+    Array.from({ length: n }, (_, i) => fn(i)).join('');
+
+
+// ==========================================
+// 4. LANDSCAPE ENGINE
+// ==========================================
+
+function landscape(k, id) {
+
+    const [top, bottom, far, near, ground] = palettes[k];
+
+
+    // CLOUDS
+
+    const cloud = (x, y, s) => `
+
+        <g transform="translate(${x} ${y}) scale(${s})"
+           fill="#fff">
+
+            <ellipse rx="100" ry="25"/>
+
+            <circle cx="-42" cy="-15" r="35"/>
+
+            <circle cy="-30" r="45"/>
+
+            <circle cx="48" cy="-12" r="32"/>
+
+        </g>
+
+    `;
+
+
+    // TREES
+
+    const tree = (x, y, s, c) => `
+
+        <g transform="translate(${x} ${y}) scale(${s})">
+
+            <rect x="-5" y="-10"
+                  width="10" height="35"
+                  fill="#70533e"/>
+
+            <path d="
+                M0 -150
+                L-42 -70
+                H-22
+                L-60 -25
+                H-30
+                L-75 15
+                H75
+                L30 -25
+                H60
+                L22 -70
+                H42Z
+            " fill="${c}"/>
+
+        </g>
+
+    `;
+
+
+    // FLOATING ISLANDS
+
+    const island = (x, y, s) => `
+
+        <g transform="translate(${x} ${y}) scale(${s})">
+
+            <path d="
+                M-145 0
+                L-95 75
+                -20 170
+                35 105
+                145 0Z
+            " fill="#547b91"/>
+
+            <path d="
+                M-95 75
+                L-20 170
+                10 55
+                35 105
+            " fill="#355c73"/>
+
+            <ellipse rx="150" ry="25"
+                     fill="#408e65"/>
+
+            <ellipse cy="-8" rx="135" ry="15"
+                     fill="#a1d68c"/>
+
+            <path d="
+                M40 0
+                Q20 70 40 150
+                T30 230
+            " stroke="#d0faff"
+               stroke-width="12"
+               fill="none"
+               class="shimmer"/>
+
+            ${tree(-60, -15, .4, '#28634e')}
+
+            ${tree(-15, -15, .3, '#367d57')}
+
+        </g>
+
+    `;
+
+
+    // FISH
+
+    const fish = (x, y, s, c) => `
+
+        <g transform="translate(${x} ${y}) scale(${s})"
+           fill="${c}">
+
+            <ellipse rx="26" ry="13"/>
+
+            <path d="M-20 0 L-45 -19 V19Z"/>
+
+            <circle cx="13" cy="-3"
+                    r="2" fill="#123"/>
+
+        </g>
+
+    `;
+
+
+    let art = '';
+
+
+    // ======================================
+    // LEVEL 1 — SMALL LETTERS
+    // Floating islands and waterfalls
+    // ======================================
+
+    if (k === 0) {
+
+        art = `
+
+            <g class="slow-drift" opacity=".6">
+
+                ${cloud(180, 140, 1.4)}
+
+                ${cloud(700, 100, 1)}
+
+                ${cloud(1250, 180, 1.6)}
+
+            </g>
+
+            <g opacity=".45">
+
+                ${island(220, 390, .55)}
+
+                ${island(1050, 340, .45)}
+
+                ${island(1450, 400, .65)}
+
+            </g>
+
+            <g class="drift">
+
+                ${island(40, 680, 1.7)}
+
+                ${island(1480, 650, 1.5)}
+
+            </g>
+
+            <g opacity=".45" class="slow-drift">
+
+                ${cloud(420, 760, 1.7)}
+
+                ${cloud(950, 780, 2)}
+
+            </g>
+
+        `;
+
     }
 
-};
 
+    // ======================================
+    // LEVEL 2 — CAPITAL LETTERS
+    // Mountains and lakes
+    // ======================================
 
-// ============================================
-// 3. SPEED SETTINGS
-// ============================================
+    if (k === 1) {
 
-const speeds = {
+        art = `
 
-    slow: {
-        name: "Slow",
-        title: "Relaxed",
-        description: "Learn at your own pace.",
-        spawnInterval: 12000,
-        maxBalloons: 2,
-        color: "#86efac"
-    },
+            <circle cx="1250" cy="140"
+                    r="80" fill="#fff3c4"/>
 
-    medium: {
-        name: "Medium",
-        title: "Adventure",
-        description: "Build your typing confidence.",
-        spawnInterval: 8000,
-        maxBalloons: 3,
-        color: "#fcd34d"
-    },
+            <g class="slow-drift" opacity=".6">
 
-    fast: {
-        name: "Fast",
-        title: "Challenge",
-        description: "Test your typing skills.",
-        spawnInterval: 5000,
-        maxBalloons: 4,
-        color: "#fda4af"
+                ${cloud(200, 140, 1.3)}
+
+                ${cloud(900, 100, 1.2)}
+
+            </g>
+
+            <path d="
+                M0 650
+                L250 170
+                490 520
+                800 100
+                1110 520
+                1400 210
+                1600 650Z
+            " fill="${far}"/>
+
+            <path d="
+                M170 280
+                L250 170
+                330 285
+                250 250Z
+
+                M700 240
+                L800 100
+                910 255
+                800 215Z
+
+                M1320 315
+                L1400 210
+                1490 320
+                1400 290Z
+            " fill="#f4fbff"/>
+
+            <path d="
+                M0 640
+                Q300 460 650 660
+                T1250 610
+                T1600 650
+                V900 H0Z
+            " fill="${near}"/>
+
+            <ellipse cx="800" cy="790"
+                     rx="550" ry="95"
+                     fill="#8dc7d3"/>
+
+            <g>
+
+                ${repeat(16, i =>
+                    tree(
+                        i * 110,
+                        850 + Math.sin(i) * 35,
+                        .6 + i % 3 * .25,
+                        ground
+                    )
+                )}
+
+            </g>
+
+        `;
+
     }
 
-};
+
+    // ======================================
+    // LEVEL 3 — MIXED LETTERS
+    // Underwater landscape
+    // ======================================
+
+    if (k === 2) {
+
+        art = `
+
+            <g fill="#d9ffff"
+               opacity=".15"
+               class="shimmer">
+
+                ${repeat(5, i => `
+
+                    <path d="
+                        M${i * 350} 0
+                        h100
+                        l420 900
+                        h-250Z
+                    "/>
+
+                `)}
+
+            </g>
+
+            <g class="drift">
+
+                ${fish(250, 250, 1.4, '#b8e9e8')}
+
+                ${fish(350, 280, .8, '#b8e9e8')}
+
+                ${fish(1150, 380, 1.6, '#f7bc62')}
+
+                ${fish(1250, 350, .8, '#e7a2b8')}
+
+            </g>
+
+            <path d="
+                M0 730
+                Q300 670 600 760
+                T1200 720
+                T1600 750
+                V900 H0Z
+            " fill="${near}"/>
+
+            ${repeat(18, i => `
+
+                <path d="
+                    M${i * 95} 900
+                    q-50 -110
+                    10 -${90 + i % 4 * 30}
+                " fill="none"
+                   stroke="${i % 2
+                        ? '#38b6a0'
+                        : '#217f87'}"
+                   stroke-width="16"
+                   stroke-linecap="round"/>
+
+            `)}
+
+            <g class="shimmer"
+               fill="none"
+               stroke="#c8ffff"
+               opacity=".6">
+
+                ${repeat(30, i => `
+
+                    <circle
+                        cx="${i * 137 % 1600}"
+                        cy="${i * 83 % 900}"
+                        r="${3 + i % 8}"
+                    />
+
+                `)}
+
+            </g>
+
+        `;
+
+    }
 
 
-// ============================================
-// 4. HTML ELEMENTS
-// ============================================
+    // ======================================
+    // LEVEL 4 — NUMBERS
+    // Desert and oasis
+    // ======================================
 
-const landingPage =
-    document.getElementById("landingPage");
+    if (k === 3) {
 
-const gameScreen =
-    document.getElementById("gameScreen");
+        art = `
 
-const gameOverScreen =
-    document.getElementById("gameOverScreen");
+            <circle cx="1150" cy="240"
+                    r="115" fill="#fff0b0"/>
 
-const gameArea =
-    document.getElementById("gameArea");
+            <path d="
+                M0 570
+                Q350 310 750 560
+                T1600 520
+                V900 H0Z
+            " fill="${far}"/>
 
-const typeInput =
-    document.getElementById("typeInput");
+            <path d="
+                M0 670
+                Q400 450 800 680
+                T1600 620
+                V900 H0Z
+            " fill="${near}"/>
 
-const scoreDisplay =
-    document.getElementById("score");
+            <path d="
+                M0 780
+                Q400 590 850 780
+                T1600 730
+                V900 H0Z
+            " fill="${ground}"/>
 
-const livesDisplay =
-    document.getElementById("lives");
+            <ellipse cx="1300" cy="820"
+                     rx="270" ry="50"
+                     fill="#75b8ad"/>
 
-const levelDisplay =
-    document.getElementById("level");
+            ${[120, 230, 1400, 1510].map(x => `
 
-const progressBar =
-    document.getElementById("progressBar");
+                <g transform="translate(${x} 850)">
 
-const endTitle =
-    document.getElementById("endTitle");
+                    <path d="
+                        M0 0
+                        Q-20 -80 8 -155
+                    " stroke="#80563c"
+                       stroke-width="13"
+                       fill="none"/>
 
-const finalScoreDisplay =
-    document.getElementById("finalScore");
+                    <path d="
+                        M8 -155
+                        Q-80 -215 -115 -145
+                        Q-45 -180 8 -155
 
-const restartBtn =
-    document.getElementById("restartBtn");
+                        Q90 -220 130 -140
+                        Q65 -180 8 -155
 
-const gameHeader =
-    document.querySelector(".game-header");
+                        Q-20 -240 25 -250
+                        Q40 -200 8 -155
+
+                        Q-100 -150 -85 -80
+                        Q-50 -130 8 -155
+
+                        Q100 -150 90 -85
+                        Q50 -130 8 -155
+                    " fill="#397d60"/>
+
+                </g>
+
+            `).join('')}
+
+        `;
+
+    }
 
 
-// ============================================
-// 5. SOUND EFFECTS
-// ============================================
+    // ======================================
+    // LEVEL 5 — LETTERS AND NUMBERS
+    // Space, stars and planets
+    // ======================================
 
-const popSound = new Audio("pop.mp3");
+    if (k === 4) {
 
-const bonusPopSound =
-    new Audio("bonus-pop.mp3");
+        art = `
 
-popSound.volume = 0.7;
+            <g class="shimmer">
 
-bonusPopSound.volume = 0.8;
+                ${repeat(160, i => `
 
-function playSound(sound) {
+                    <circle
+                        cx="${i * 137.5 % 1600}"
+                        cy="${i * 83.7 % 900}"
+                        r="${1 + i % 4 * .6}"
+                        fill="white"
+                        opacity="${.3 + i % 6 * .1}"
+                    />
 
-    sound.currentTime = 0;
+                `)}
 
-    sound.play().catch(() => {});
+            </g>
+
+            <ellipse cx="750" cy="350"
+                     rx="620" ry="180"
+                     fill="#b58de5"
+                     opacity=".15"
+                     transform="rotate(-25 750 350)"/>
+
+            <g class="slow-drift">
+
+                <circle cx="1250" cy="240"
+                        r="125" fill="#bc92d4"/>
+
+                <ellipse cx="1250" cy="240"
+                         rx="210" ry="40"
+                         fill="none"
+                         stroke="#e0c9ed"
+                         stroke-width="17"
+                         transform="rotate(-25 1250 240)"/>
+
+                <circle cx="180" cy="180"
+                        r="65" fill="#649fc7"/>
+
+            </g>
+
+            <path d="
+                M0 750
+                Q250 650 450 760
+                T900 730
+                T1600 700
+                V900 H0Z
+            " fill="${near}"/>
+
+            <path d="
+                M0 850
+                Q450 720 850 830
+                T1600 790
+                V900 H0Z
+            " fill="${ground}"/>
+
+        `;
+
+    }
+
+
+    // ======================================
+    // LEVEL 6 — ACTION WORDS
+    // Forest and waterfalls
+    // ======================================
+
+    if (k === 5) {
+
+        art = `
+
+            <circle cx="800" cy="170"
+                    r="110"
+                    fill="#fff8cc"
+                    opacity=".8"/>
+
+            <g opacity=".6">
+
+                ${repeat(18, i =>
+                    tree(
+                        i * 100,
+                        650,
+                        1.5 + i % 4 * .35,
+                        far
+                    )
+                )}
+
+            </g>
+
+            <path d="
+                M0 690
+                Q300 570 650 720
+                T1250 670
+                T1600 700
+                V900 H0Z
+            " fill="${near}"/>
+
+            <path d="
+                M1080 510
+                Q1040 650 1100 790
+                H1180
+                Q1130 650 1160 510Z
+            " fill="#c6f3eb"
+               class="shimmer"/>
+
+            <ellipse cx="1140" cy="800"
+                     rx="260" ry="55"
+                     fill="#84d4cb"/>
+
+            ${tree(30, 850, 3.1, ground)}
+
+            ${tree(190, 880, 2.3, ground)}
+
+            ${tree(1480, 850, 3, ground)}
+
+            <g class="shimmer" fill="#fff7ac">
+
+                ${repeat(35, i => `
+
+                    <circle
+                        cx="${i * 137 % 1600}"
+                        cy="${300 + i * 83 % 550}"
+                        r="3"
+                    />
+
+                `)}
+
+            </g>
+
+        `;
+
+    }
+
+
+    // RETURN COMPLETE LANDSCAPE
+
+    return `
+
+        <svg xmlns="http://www.w3.org/2000/svg"
+             viewBox="0 0 1600 900"
+             preserveAspectRatio="xMidYMid slice">
+
+            <defs>
+
+                <linearGradient id="${id}"
+                                x2="0" y2="1">
+
+                    <stop stop-color="${top}"/>
+
+                    <stop offset="1"
+                          stop-color="${bottom}"/>
+
+                </linearGradient>
+
+            </defs>
+
+            <rect width="1600"
+                  height="900"
+                  fill="url(#${id})"/>
+
+            ${art}
+
+        </svg>
+
+    `;
 
 }
 
 
-// ============================================
-// 6. GAME VARIABLES
-// ============================================
+// ==========================================
+// 5. DISPLAY LANDSCAPE
+// ==========================================
 
-let selectedLevel = "lowercase";
+function setLandscape(k) {
 
-let selectedSpeed = "slow";
+    $('landscape').innerHTML =
+        landscape(k, 'mainSky');
+
+}
+
+
+// ==========================================
+// 6. SCREEN MANAGEMENT
+// ==========================================
+
+const screens = [
+
+    'landingPage',
+
+    'speedScreen',
+
+    'gameScreen',
+
+    'gameOverScreen'
+
+];
+
+function show(id) {
+
+    screens.forEach(s => {
+
+        $(s).hidden = s !== id;
+
+    });
+
+}
+
+
+// ==========================================
+// 7. GAME VARIABLES
+// ==========================================
+
+let level = 0;
+
+let speed = 0;
 
 let score = 0;
 
 let lives = 3;
 
-let gameActive = false;
+let active = false;
 
-let balloonInterval = null;
+let timer = null;
 
-let wordPool = [];
+let pool = [];
 
-let balloonDuration = 40;
+let next = 0;
 
-let maxBalloons = 2;
+const area = $('gameArea');
 
-let spawnInterval = 12000;
+const input = $('typeInput');
 
-let nextSpawnTime = 0;
 
-const targetScore = 100;
+// ==========================================
+// 8. SOUND EFFECTS
+// ==========================================
 
-const balloonColors = [
-    "red",
-    "blue",
-    "green",
-    "yellow",
-    "purple"
+const sounds = [
+
+    new Audio('pop.mp3'),
+
+    new Audio('bonus-pop.mp3')
+
 ];
 
+function sound(b) {
 
-// ============================================
-// 7. CREATE PREMIUM FRONT PAGE
-// ============================================
+    const a = sounds[+b];
 
-function createLandingPage() {
+    a.currentTime = 0;
 
-    landingPage.innerHTML = `
+    a.play().catch(() => {});
 
-        <div class="home-background"></div>
+}
 
-        <div class="home-content">
 
-            <div class="home-brand">
-                THE ULTIMATE TYPING ADVENTURE
-            </div>
+// ==========================================
+// 9. CREATE LANDING PAGE CARDS
+// ==========================================
 
-            <h1 class="game-logo">
-                BALLOON <span>POP</span>
-            </h1>
+levels.forEach(([name, example], i) => {
 
-            <p class="home-subtitle">
-                Explore new worlds.
-                Master your keyboard.
-            </p>
+    const b = document.createElement('button');
 
-            <div class="world-section-heading">
+    b.className = 'level-card';
 
-                <h2>Choose Your World</h2>
+    b.innerHTML = `
 
-                <span>6 Adventures</span>
+        <div class="card-art"
+             aria-hidden="true">
 
-            </div>
+            ${landscape(i, 'cardSky' + i)}
 
-            <div class="world-grid"
-                 id="worldGrid">
+        </div>
 
-            </div>
+        <div class="card-content">
 
-            <div class="home-footer">
+            <small>LEVEL ${i + 1}</small>
 
-                <span>6 Unique Worlds</span>
+            <span class="example">
 
-                <span>3 Speed Settings</span>
+                ${example}
 
-                <span>Unlimited Adventures</span>
+            </span>
 
-            </div>
+            <strong>
+
+                ${name}
+
+            </strong>
 
         </div>
 
     `;
 
-    const worldGrid =
-        document.getElementById("worldGrid");
+    b.onclick = () => {
 
-    Object.entries(levels).forEach(
-        ([key, level]) => {
+        level = i;
 
-            const card =
-                document.createElement("button");
+        setLandscape(i);
 
-            card.type = "button";
+        $('chosenLevel').textContent = name;
 
-            card.className =
-                "world-card difficulty-btn";
+        show('speedScreen');
 
-            card.dataset.level = key;
+    };
 
-            card.style.setProperty(
-                "--world-color",
-                level.color
-            );
-
-            card.innerHTML = `
-
-                <div class="world-card-image"
-                     style="
-                        background-image:
-                        url('${level.image}'),
-                        ${level.gradient};
-                     ">
-
-                    <div class="world-number">
-                        WORLD ${level.number}
-                    </div>
-
-                    <div class="world-example">
-                        ${level.example}
-                    </div>
-
-                </div>
-
-                <div class="world-card-content">
-
-                    <h3>${level.world}</h3>
-
-                    <div class="world-learning">
-                        ${level.name}
-                    </div>
-
-                    <p>${level.description}</p>
-
-                    <div class="world-play">
-                        Explore World
-                    </div>
-
-                </div>
-
-            `;
-
-            card.addEventListener(
-                "click",
-                () => selectLevel(key)
-            );
-
-            worldGrid.appendChild(card);
-
-        }
-    );
-
-}
-
-
-// ============================================
-// 8. CREATE SPEED SELECTION SCREEN
-// ============================================
-
-const speedScreen =
-    document.createElement("section");
-
-speedScreen.id = "speedScreen";
-
-speedScreen.className =
-    "speed-screen adventure-screen";
-
-speedScreen.style.display = "none";
-
-document.body.appendChild(speedScreen);
-
-
-function selectLevel(key) {
-
-    selectedLevel = key;
-
-    const level = levels[key];
-
-    landingPage.style.display = "none";
-
-    speedScreen.style.display = "flex";
-
-    speedScreen.style.backgroundImage = `
-
-        linear-gradient(
-            rgba(8, 20, 35, 0.35),
-            rgba(8, 20, 35, 0.85)
-        ),
-
-        url("${level.image}"),
-
-        ${level.gradient}
-
-    `;
-
-    speedScreen.innerHTML = `
-
-        <div class="speed-content">
-
-            <div class="world-number">
-                WORLD ${level.number}
-            </div>
-
-            <h1>${level.world}</h1>
-
-            <p>${level.name}</p>
-
-            <h2>Choose Your Speed</h2>
-
-            <div class="speed-grid"
-                 id="speedGrid">
-
-            </div>
-
-            <button id="backToLevels"
-                    class="navigation-btn"
-                    type="button">
-
-                Back to Worlds
-
-            </button>
-
-        </div>
-
-    `;
-
-    const speedGrid =
-        document.getElementById("speedGrid");
-
-    Object.entries(speeds).forEach(
-        ([key, speed]) => {
-
-            const button =
-                document.createElement("button");
-
-            button.type = "button";
-
-            button.className = "speed-card";
-
-            button.dataset.speed = key;
-
-            button.style.setProperty(
-                "--speed-color",
-                speed.color
-            );
-
-            button.innerHTML = `
-
-                <div class="speed-label">
-                    ${speed.name}
-                </div>
-
-                <h3>${speed.title}</h3>
-
-                <p>${speed.description}</p>
-
-                <div class="speed-start">
-                    Start Adventure
-                </div>
-
-            `;
-
-            button.addEventListener(
-                "click",
-                () => {
-
-                    selectedSpeed = key;
-
-                    startGame();
-
-                }
-            );
-
-            speedGrid.appendChild(button);
-
-        }
-    );
-
-    document.getElementById("backToLevels")
-        .addEventListener(
-            "click",
-            showLandingPage
-        );
-
-}
-
-
-// ============================================
-// 9. PERMANENT GAME BACKGROUND
-// ============================================
-
-// This background is outside gameArea.
-// It will not disappear when balloons are cleared.
-
-const worldBackground =
-    document.createElement("div");
-
-worldBackground.id = "worldBackground";
-
-worldBackground.className =
-    "adventure-background";
-
-worldBackground.setAttribute(
-    "aria-hidden",
-    "true"
-);
-
-Object.assign(worldBackground.style, {
-
-    position: "absolute",
-
-    inset: "0",
-
-    zIndex: "0",
-
-    pointerEvents: "none",
-
-    backgroundSize: "cover",
-
-    backgroundPosition: "center",
-
-    backgroundRepeat: "no-repeat"
+    $('levels').append(b);
 
 });
 
-gameScreen.style.position = "relative";
 
-gameScreen.style.isolation = "isolate";
+// ==========================================
+// 10. CREATE SPEED BUTTONS
+// ==========================================
 
-gameScreen.prepend(worldBackground);
+speeds.forEach((name, i) => {
 
-gameArea.style.position = "relative";
+    const b = document.createElement('button');
 
-gameArea.style.zIndex = "2";
+    b.className = 'speed-card';
 
-gameArea.style.background = "transparent";
+    b.style.setProperty(
 
-gameHeader.style.position = "relative";
+        '--color',
 
-gameHeader.style.zIndex = "10";
+        ['#24785e', '#94651e', '#a63e50'][i]
 
-const typingBox =
-    document.querySelector(".typing-box");
+    );
 
-if (typingBox) {
+    b.innerHTML = `
 
-    typingBox.style.position = "relative";
+        <span aria-hidden="true">
 
-    typingBox.style.zIndex = "10";
+            ${'●'.repeat(i + 1)}
 
-}
+        </span>
 
-const progressContainer =
-    document.querySelector(".progress-container");
-
-if (progressContainer) {
-
-    progressContainer.style.position =
-        "relative";
-
-    progressContainer.style.zIndex = "10";
-
-}
-
-
-// ============================================
-// 10. LOAD WORLD LANDSCAPE
-// ============================================
-
-function loadWorld() {
-
-    const level = levels[selectedLevel];
-
-    gameScreen.dataset.world = selectedLevel;
-
-    worldBackground.style.backgroundImage = `
-
-        url("${level.image}"),
-
-        ${level.gradient}
+        ${name}
 
     `;
 
-    worldBackground.innerHTML = `
+    b.onclick = () => {
 
-        <div class="landscape-overlay"></div>
+        speed = i;
 
-        <div class="ambient-layer"
-             id="ambientLayer">
-        </div>
+        start();
 
-    `;
+    };
 
-    createAmbientEffects();
+    $('speeds').append(b);
 
-}
+});
 
 
-// ============================================
-// 11. ANIMATED ENVIRONMENT
-// ============================================
+// ==========================================
+// 11. GET ACTIVE BALLOONS
+// ==========================================
 
-function createAmbientEffects() {
+function balloons() {
 
-    const layer =
-        document.getElementById("ambientLayer");
+    return [
 
-    if (!layer) return;
-
-    let particleClass;
-
-    let count;
-
-    switch (selectedLevel) {
-
-        case "lowercase":
-
-        case "uppercase":
-
-            particleClass = "ambient-cloud";
-
-            count = 7;
-
-            break;
-
-        case "alphabet":
-
-            particleClass = "ambient-bubble";
-
-            count = 22;
-
-            break;
-
-        case "numbers":
-
-            particleClass = "ambient-dust";
-
-            count = 20;
-
-            break;
-
-        case "mixed":
-
-            particleClass = "ambient-star";
-
-            count = 45;
-
-            break;
-
-        case "verbs":
-
-            particleClass = "ambient-firefly";
-
-            count = 25;
-
-            break;
-
-    }
-
-    for (let i = 0; i < count; i++) {
-
-        const particle =
-            document.createElement("span");
-
-        particle.className = particleClass;
-
-        particle.style.left =
-            `${Math.random() * 100}%`;
-
-        particle.style.top =
-            `${Math.random() * 100}%`;
-
-        particle.style.animationDelay =
-            `${-Math.random() * 20}s`;
-
-        particle.style.animationDuration =
-            `${8 + Math.random() * 22}s`;
-
-        particle.style.setProperty(
-            "--particle-size",
-            `${4 + Math.random() * 12}px`
-        );
-
-        layer.appendChild(particle);
-
-    }
-
-}
-
-
-// ============================================
-// 12. WORLD TITLE
-// ============================================
-
-const worldTitle =
-    document.createElement("div");
-
-worldTitle.className =
-    "adventure-world-title";
-
-worldTitle.setAttribute(
-    "aria-hidden",
-    "true"
-);
-
-gameScreen.appendChild(worldTitle);
-
-function updateWorldTitle() {
-
-    worldTitle.textContent =
-        levels[selectedLevel].world;
-
-}
-
-
-// ============================================
-// 13. NAVIGATION BUTTONS
-// ============================================
-
-const backButton =
-    document.createElement("button");
-
-backButton.type = "button";
-
-backButton.id = "backButton";
-
-backButton.className = "navigation-btn";
-
-backButton.textContent = "Change World";
-
-gameHeader.appendChild(backButton);
-
-backButton.addEventListener(
-    "click",
-    showLandingPage
-);
-
-
-const fullscreenButton =
-    document.createElement("button");
-
-fullscreenButton.type = "button";
-
-fullscreenButton.className =
-    "fullscreen-btn";
-
-fullscreenButton.textContent =
-    "Full Screen";
-
-if (document.documentElement.requestFullscreen) {
-
-    gameHeader.appendChild(fullscreenButton);
-
-}
-
-fullscreenButton.addEventListener(
-    "click",
-    async () => {
-
-        try {
-
-            if (!document.fullscreenElement) {
-
-                await document.documentElement
-                    .requestFullscreen();
-
-            } else {
-
-                await document.exitFullscreen();
-
-            }
-
-        } catch (error) {
-
-            console.warn(
-                "Fullscreen unavailable.",
-                error
-            );
-
-        }
-
-        typeInput.focus();
-
-    }
-);
-
-document.addEventListener(
-    "fullscreenchange",
-    () => {
-
-        fullscreenButton.textContent =
-
-            document.fullscreenElement
-
-                ? "Exit Full Screen"
-
-                : "Full Screen";
-
-    }
-);
-
-
-// ============================================
-// 14. RESTART BUTTONS
-// ============================================
-
-restartBtn.textContent = "Play Again";
-
-restartBtn.addEventListener(
-    "click",
-    startGame
-);
-
-const changeLevelBtn =
-    document.createElement("button");
-
-changeLevelBtn.type = "button";
-
-changeLevelBtn.className =
-    "navigation-btn";
-
-changeLevelBtn.textContent =
-    "Choose Another World";
-
-gameOverScreen.appendChild(changeLevelBtn);
-
-changeLevelBtn.addEventListener(
-    "click",
-    showLandingPage
-);
-
-
-// ============================================
-// 15. SHOW LANDING PAGE
-// ============================================
-
-function showLandingPage() {
-
-    stopGame();
-
-    speedScreen.style.display = "none";
-
-    gameScreen.style.display = "none";
-
-    gameOverScreen.style.display = "none";
-
-    landingPage.style.display = "flex";
-
-}
-
-
-// ============================================
-// 16. SHUFFLE VOCABULARY
-// ============================================
-
-function shuffleWords() {
-
-    wordPool = [
-        ...levels[selectedLevel].words
-    ];
-
-    for (
-        let i = wordPool.length - 1;
-        i > 0;
-        i--
-    ) {
-
-        const j = Math.floor(
-            Math.random() * (i + 1)
-        );
-
-        [wordPool[i], wordPool[j]] =
-            [wordPool[j], wordPool[i]];
-
-    }
-
-}
-
-
-// ============================================
-// 17. ACTIVE BALLOONS
-// ============================================
-
-function getActiveBalloons() {
-
-    return Array.from(
-
-        gameArea.querySelectorAll(
-            ".balloon:not(.pop)"
+        ...area.querySelectorAll(
+            '.balloon:not(.pop)'
         )
 
-    );
+    ];
 
 }
 
 
-// ============================================
-// 18. GET NEXT WORD
-// ============================================
+// ==========================================
+// 12. RANDOMISE WORDS
+// ==========================================
 
-function getNextWord() {
+function shuffle() {
 
-    if (wordPool.length === 0) {
+    pool = [...levels[level][2]];
 
-        shuffleWords();
+    for (let i = pool.length - 1; i > 0; i--) {
+
+        const j = Math.floor(
+
+            Math.random() * (i + 1)
+
+        );
+
+        [pool[i], pool[j]] =
+
+            [pool[j], pool[i]];
 
     }
 
-    const activeWords =
-        getActiveBalloons().map(
-            balloon => balloon.textContent
-        );
+}
 
-    const index = wordPool.findIndex(
 
-        word => !activeWords.includes(word)
+// ==========================================
+// 13. STOP GAME
+// ==========================================
 
-    );
+function stop() {
 
-    if (index === -1) return null;
+    active = false;
 
-    return wordPool.splice(index, 1)[0];
+    clearInterval(timer);
+
+    area.replaceChildren();
+
+    input.value = '';
 
 }
 
 
-// ============================================
-// 19. START GAME
-// ============================================
+// ==========================================
+// 14. RETURN TO LANDING PAGE
+// ==========================================
 
-function startGame() {
+function home() {
 
-    stopGame();
+    stop();
+
+    setLandscape(0);
+
+    show('landingPage');
+
+}
+
+
+// ==========================================
+// 15. UPDATE SCORE AND LIVES
+// ==========================================
+
+function update() {
+
+    $('score').textContent =
+
+        `Score: ${score}`;
+
+    $('lives').textContent =
+
+        `Lives: ${lives}`;
+
+    $('progressBar').style.width =
+
+        Math.min(score, 100) + '%';
+
+}
+
+
+// ==========================================
+// 16. START GAME
+// ==========================================
+
+function start() {
+
+    stop();
 
     score = 0;
 
     lives = 3;
 
-    gameActive = true;
+    active = true;
 
-    const level = levels[selectedLevel];
+    setLandscape(level);
 
-    const speed = speeds[selectedSpeed];
+    show('gameScreen');
 
-    balloonDuration =
-        level.duration[selectedSpeed];
+    $('level').textContent =
 
-    spawnInterval =
-        speed.spawnInterval;
+        levels[level][0] + ' | ' + speeds[speed];
 
-    maxBalloons =
-        speed.maxBalloons;
+    input.placeholder = 'Type here';
 
-    landingPage.style.display = "none";
+    update();
 
-    speedScreen.style.display = "none";
+    shuffle();
 
-    gameOverScreen.style.display = "none";
+    next = 0;
 
-    gameScreen.style.display = "flex";
+    input.focus();
 
+    spawn();
 
-    // Load the permanent landscape.
-
-    loadWorld();
-
-    updateWorldTitle();
-
-
-    // Reset game information.
-
-    scoreDisplay.textContent = "Score: 0";
-
-    livesDisplay.textContent = "Lives: 3";
-
-    levelDisplay.textContent =
-        `${level.name} | ${speed.name}`;
-
-    progressBar.style.width = "0%";
-
-
-    // Prepare typing input.
-
-    typeInput.value = "";
-
-    typeInput.placeholder =
-        level.instruction;
-
-    typeInput.setAttribute(
-        "autocomplete",
-        "off"
-    );
-
-    typeInput.setAttribute(
-        "autocapitalize",
-        "off"
-    );
-
-    typeInput.setAttribute(
-        "autocorrect",
-        "off"
-    );
-
-    typeInput.setAttribute(
-        "spellcheck",
-        "false"
-    );
-
-    shuffleWords();
-
-    nextSpawnTime = 0;
-
-    typeInput.focus();
-
-    tryAddBalloon();
-
-    balloonInterval = setInterval(
-
-        tryAddBalloon,
-
-        500
-
-    );
+    timer = setInterval(spawn, 500);
 
 }
 
 
-// ============================================
-// 20. BALLOON FREQUENCY
-// ============================================
+// ==========================================
+// 17. CREATE BALLOONS
+// ==========================================
 
-function tryAddBalloon() {
-
-    if (!gameActive) return;
-
-    const now = Date.now();
-
-    if (now < nextSpawnTime) return;
+function spawn() {
 
     if (
-        getActiveBalloons().length >= maxBalloons
-    ) {
 
-        return;
+        !active
+
+        || Date.now() < next
+
+        || balloons().length >= speed + 2
+
+    ) return;
+
+
+    // Random words.
+
+    if (!pool.length) {
+
+        shuffle();
 
     }
 
-    if (addBalloon()) {
+    const others = balloons();
 
-        nextSpawnTime =
-            now + spawnInterval;
+    const i = pool.findIndex(w =>
 
-    }
+        !others.some(b => b.textContent === w)
 
-}
+    );
+
+    if (i < 0) return;
+
+    const word = pool.splice(i, 1)[0];
 
 
-// ============================================
-// 21. CREATE LARGE BALLOONS
-// ============================================
+    // Random balloon colour.
 
-function addBalloon() {
+    const b = document.createElement('div');
 
-    if (!gameActive) return false;
+    b.className = 'balloon ' +
 
-    const word = getNextWord();
+        ['red', 'blue', 'green', 'yellow', 'purple'][
 
-    if (word === null) return false;
+            Math.floor(Math.random() * 5)
 
-    const balloon =
-        document.createElement("div");
-
-    balloon.className = "balloon";
-
-    balloon.textContent = word;
-
-    const color = balloonColors[
-
-        Math.floor(
-            Math.random() * balloonColors.length
-        )
-
-    ];
-
-    balloon.classList.add(color);
+        ];
 
 
     // Golden bonus balloon.
 
-    if (Math.random() < 0.16) {
+    if (Math.random() < .16) {
 
-        balloon.classList.add("bonus");
-
-    }
-
-
-    // Large, readable text.
-
-    if (word.length <= 2) {
-
-        balloon.style.fontSize =
-            "clamp(36px, 5vw, 76px)";
-
-    } else if (word.length >= 6) {
-
-        balloon.style.fontSize =
-            "clamp(23px, 2.8vw, 40px)";
-
-    } else {
-
-        balloon.style.fontSize =
-            "clamp(28px, 3.5vw, 48px)";
+        b.classList.add('bonus');
 
     }
 
-
-    // Balloon floating animation.
-
-    balloon.style.animationName =
-        "adventureFloat";
-
-    balloon.style.animationDuration =
-        `${balloonDuration}s`;
-
-    balloon.style.animationTimingFunction =
-        "linear";
-
-    balloon.style.animationFillMode =
-        "forwards";
-
-    gameArea.appendChild(balloon);
-
-    positionBalloon(balloon);
-
-    fitBalloonText(balloon);
+    b.textContent = word;
 
 
-    // Balloon escapes.
+    // Large readable letters.
 
-    balloon.addEventListener(
+    b.style.fontSize =
 
-        "animationend",
+        word.length <= 2
 
-        event => {
+            ? 'clamp(36px,5vw,76px)'
 
-            if (
+            : word.length >= 6
 
-                event.animationName
-                    === "adventureFloat"
+                ? 'clamp(23px,2.8vw,40px)'
 
-                && gameActive
+                : 'clamp(28px,3.5vw,48px)';
 
-                && gameArea.contains(balloon)
 
-                && !balloon.classList.contains("pop")
+    // Balloon movement.
 
-            ) {
+    b.style.animationDuration =
 
-                balloon.remove();
+        durations[level][speed] + 's';
 
-                loseLife();
+    area.append(b);
+
+
+    // Reduce balloon overlapping.
+
+    let best = 0;
+
+    let dist = -1;
+
+    let max = Math.max(
+
+        0,
+
+        area.clientWidth - b.offsetWidth - 8
+
+    );
+
+    for (let j = 0; j < 30; j++) {
+
+        const x = Math.random() * max;
+
+        const d = others.length
+
+            ? Math.min(
+
+                ...others.map(o =>
+
+                    Math.abs(
+
+                        x + b.offsetWidth / 2
+
+                        - o.offsetLeft
+
+                        - o.offsetWidth / 2
+
+                    )
+
+                )
+
+            )
+
+            : Infinity;
+
+        if (d > dist) {
+
+            best = x;
+
+            dist = d;
+
+        }
+
+    }
+
+    b.style.left = best + 'px';
+
+
+    // Lose a life if a balloon escapes.
+
+    b.addEventListener('animationend', e => {
+
+        if (
+
+            e.animationName === 'float'
+
+            && active
+
+            && b.isConnected
+
+            && !b.classList.contains('pop')
+
+        ) {
+
+            b.remove();
+
+            lives--;
+
+            update();
+
+            if (!lives) {
+
+                finish(false);
 
             }
 
         }
 
-    );
+    });
 
-    return true;
-
-}
-
-
-// ============================================
-// 22. BALLOON POSITIONING
-// ============================================
-
-function positionBalloon(balloon) {
-
-    const width = balloon.offsetWidth;
-
-    const maxLeft = Math.max(
-
-        0,
-
-        gameArea.clientWidth - width - 10
-
-    );
-
-    const others =
-        getActiveBalloons().filter(
-
-            item => item !== balloon
-
-        );
-
-    let bestLeft =
-        Math.random() * maxLeft;
-
-    let bestDistance = -1;
-
-    for (let i = 0; i < 30; i++) {
-
-        const candidate =
-            Math.random() * maxLeft;
-
-        const center =
-            candidate + width / 2;
-
-        const distances =
-            others.map(other =>
-
-                Math.abs(
-
-                    center -
-
-                    (
-                        other.offsetLeft +
-                        other.offsetWidth / 2
-                    )
-
-                )
-
-            );
-
-        const distance = distances.length
-
-            ? Math.min(...distances)
-
-            : Infinity;
-
-        if (distance > bestDistance) {
-
-            bestDistance = distance;
-
-            bestLeft = candidate;
-
-        }
-
-    }
-
-    balloon.style.left =
-        `${bestLeft}px`;
+    next = Date.now() + intervals[speed];
 
 }
 
 
-// ============================================
-// 23. FIT TEXT INSIDE BALLOONS
-// ============================================
+// ==========================================
+// 18. CHECK TYPED ANSWERS
+// ==========================================
 
-const textCanvas =
-    document.createElement("canvas");
+function check(force = false) {
 
-const textContext =
-    textCanvas.getContext("2d");
+    if (!active) return;
 
-function fitBalloonText(balloon) {
+    const word = input.value.trim();
 
-    if (!textContext) return;
+    if (!word) return;
 
-    const style =
-        getComputedStyle(balloon);
-
-    let fontSize =
-        parseFloat(style.fontSize);
-
-    const availableWidth =
-        balloon.clientWidth * 0.82;
-
-    textContext.font =
-        `${style.fontWeight} ${fontSize}px ${style.fontFamily}`;
-
-    while (
-
-        textContext.measureText(
-            balloon.textContent
-        ).width > availableWidth
-
-        && fontSize > 16
-
-    ) {
-
-        fontSize--;
-
-        textContext.font =
-            `${style.fontWeight} ${fontSize}px ${style.fontFamily}`;
-
-    }
-
-    balloon.style.fontSize =
-        `${fontSize}px`;
-
-}
+    const bs = balloons();
 
 
-// ============================================
-// 24. CHECK TYPED ANSWER
-// ============================================
+    // Allow students to type 10
+    // when 1 is also visible.
 
-function checkAnswer(forceSubmit = false) {
+    if (
 
-    if (!gameActive) return;
+        !force
 
-    const typedWord =
-        typeInput.value.trim();
+        && bs.some(b =>
 
-    if (!typedWord) return;
+            b.textContent.startsWith(word)
 
-    const balloons =
-        getActiveBalloons();
+            && b.textContent.length > word.length
 
+        )
 
-    // Allow typing 10 when 1 is visible.
-
-    const longerMatch =
-        balloons.some(balloon =>
-
-            balloon.textContent.startsWith(
-                typedWord
-            )
-
-            && balloon.textContent.length
-                > typedWord.length
-
-        );
-
-    if (longerMatch && !forceSubmit) {
-
-        return;
-
-    }
+    ) return;
 
 
     // Exact case-sensitive matching.
 
-    const matchingBalloon =
-        balloons.find(balloon =>
+    const b = bs.find(
 
-            balloon.textContent === typedWord
+        b => b.textContent === word
 
-        );
+    );
 
-    if (matchingBalloon) {
+    if (b) {
 
-        typeInput.value = "";
+        input.value = '';
 
-        popBalloon(matchingBalloon);
+        pop(b);
 
-        return;
+    } else if (
 
-    }
+        force
 
-    const possibleMatch =
-        balloons.some(balloon =>
+        || (
 
-            balloon.textContent.startsWith(
-                typedWord
+            level < 3
+
+            && !bs.some(b =>
+
+                b.textContent.startsWith(word)
+
             )
 
-        );
-
-    const singleLetterLevels = [
-
-        "lowercase",
-
-        "uppercase",
-
-        "alphabet"
-
-    ];
-
-    if (
-
-        singleLetterLevels.includes(
-            selectedLevel
         )
-
-        && !possibleMatch
 
     ) {
 
-        typeInput.value = "";
-
-    }
-
-    if (forceSubmit) {
-
-        typeInput.value = "";
+        input.value = '';
 
     }
 
 }
 
 
-// ============================================
-// 25. KEYBOARD EVENTS
-// ============================================
+// ==========================================
+// 19. POP BALLOON
+// ==========================================
 
-typeInput.addEventListener(
+function pop(b) {
 
-    "input",
+    const bonus = b.classList.contains('bonus');
 
-    event => {
+    const r = b.getBoundingClientRect();
 
-        if (event.isComposing) return;
+    const a = area.getBoundingClientRect();
 
-        checkAnswer();
+    const x = r.left - a.left + r.width / 2;
 
-    }
-
-);
-
-typeInput.addEventListener(
-
-    "compositionend",
-
-    () => checkAnswer()
-
-);
-
-typeInput.addEventListener(
-
-    "keydown",
-
-    event => {
-
-        if (
-
-            event.key === "Enter"
-
-            && gameActive
-
-            && !event.isComposing
-
-        ) {
-
-            event.preventDefault();
-
-            checkAnswer(true);
-
-        }
-
-    }
-
-);
+    const y = r.top - a.top + r.height / 2;
 
 
-// ============================================
-// 26. POPPING PARTICLES
-// ============================================
+    // Freeze balloon before popping.
 
-function createPopEffect(balloon) {
+    b.style.bottom =
 
-    const rect =
-        balloon.getBoundingClientRect();
+        getComputedStyle(b).bottom;
 
-    const areaRect =
-        gameArea.getBoundingClientRect();
+    b.classList.add('pop');
 
-    const x =
+    setTimeout(() => b.remove(), 300);
 
-        rect.left - areaRect.left
 
-        + rect.width / 2;
-
-    const y =
-
-        rect.top - areaRect.top
-
-        + rect.height / 2;
-
-    const bonus =
-        balloon.classList.contains("bonus");
-
-    const colors = bonus
-
-        ? ["#ffd700", "#fff3a0", "#ffffff"]
-
-        : [
-            "#60a5fa",
-            "#f472b6",
-            "#fbbf24",
-            "#6ee7b7",
-            "#c4b5fd",
-            "#ffffff"
-        ];
+    // Colourful popping particles.
 
     for (let i = 0; i < 24; i++) {
 
-        const particle =
-            document.createElement("div");
+        const p = document.createElement('i');
 
-        particle.className = "pop-particle";
+        p.className = 'particle';
 
-        particle.style.left = `${x}px`;
+        p.style.cssText = `
 
-        particle.style.top = `${y}px`;
+            left:${x}px;
 
-        particle.style.background =
-            colors[i % colors.length];
+            top:${y}px;
 
-        const angle =
-            Math.random() * Math.PI * 2;
+            background:${
 
-        const distance =
-            60 + Math.random() * 150;
+                ['#fff', '#ffd76a', '#72eac1', '#fca5d1'][i % 4]
 
-        particle.style.setProperty(
+            }
 
-            "--dx",
+        `;
 
-            `${Math.cos(angle) * distance}px`
+        p.style.setProperty(
 
-        );
+            '--dx',
 
-        particle.style.setProperty(
-
-            "--dy",
-
-            `${Math.sin(angle) * distance}px`
+            Math.cos(i) * 140 + 'px'
 
         );
 
-        gameArea.appendChild(particle);
+        p.style.setProperty(
 
-        setTimeout(
-            () => particle.remove(),
-            750
+            '--dy',
+
+            Math.sin(i) * 140 + 'px'
+
         );
+
+        area.append(p);
+
+        setTimeout(() => p.remove(), 750);
 
     }
 
 
-    // Floating points.
+    // Floating score.
 
-    const points =
-        document.createElement("div");
+    const p = document.createElement('span');
 
-    points.className = bonus
+    p.className = 'points';
 
-        ? "floating-score gold"
+    p.textContent = bonus ? '+5' : '+1';
 
-        : "floating-score";
+    p.style.cssText = `
 
-    points.textContent =
-        bonus ? "+5" : "+1";
+        left:${x}px;
 
-    points.style.left = `${x}px`;
+        top:${y}px;
 
-    points.style.top = `${y}px`;
+    `;
 
-    gameArea.appendChild(points);
+    area.append(p);
 
-    setTimeout(
-        () => points.remove(),
-        1200
-    );
-
-}
+    setTimeout(() => p.remove(), 1100);
 
 
-// ============================================
-// 27. POP BALLOON
-// ============================================
+    // Update points.
 
-function popBalloon(balloon) {
+    score += bonus ? 5 : 1;
 
-    if (
+    sound(bonus);
 
-        !gameActive
+    update();
 
-        || balloon.classList.contains("pop")
 
-    ) {
+    // Win at 100 points.
+
+    if (score >= 100) {
+
+        finish(true);
 
         return;
 
     }
 
-    const bottom =
-        getComputedStyle(balloon).bottom;
 
-    balloon.style.bottom = bottom;
+    // Bring the next balloon sooner
+    // when all balloons are popped.
 
-    createPopEffect(balloon);
+    if (!balloons().length) {
 
-    balloon.classList.add("pop");
+        next = Math.min(
 
-    balloon.style.animationName =
-        "popEffect";
-
-    balloon.style.animationDuration =
-        "0.3s";
-
-    balloon.style.animationTimingFunction =
-        "ease-out";
-
-    setTimeout(
-        () => balloon.remove(),
-        300
-    );
-
-    if (balloon.classList.contains("bonus")) {
-
-        score += 5;
-
-        playSound(bonusPopSound);
-
-    } else {
-
-        score += 1;
-
-        playSound(popSound);
-
-    }
-
-    scoreDisplay.textContent =
-        `Score: ${score}`;
-
-    updateProgress();
-
-    if (score >= targetScore) {
-
-        winGame();
-
-        return;
-
-    }
-
-    if (getActiveBalloons().length === 0) {
-
-        nextSpawnTime = Math.min(
-
-            nextSpawnTime,
+            next,
 
             Date.now() + 1500
 
@@ -1696,231 +1345,210 @@ function popBalloon(balloon) {
 
     }
 
-    typeInput.focus();
+    input.focus();
 
 }
 
 
-// ============================================
-// 28. LOSE A LIFE
-// ============================================
+// ==========================================
+// 20. GAME OVER AND WINNING SCREEN
+// ==========================================
 
-function loseLife() {
+function finish(win) {
 
-    if (!gameActive) return;
+    stop();
 
-    lives = Math.max(0, lives - 1);
+    $('endTitle').textContent =
 
-    livesDisplay.textContent =
-        `Lives: ${lives}`;
+        win
 
-    if (lives <= 0) {
+            ? 'Excellent! You win!'
 
-        endGame();
+            : 'Well done!';
+
+    $('finalScore').textContent =
+
+        'Your score: ' + score;
+
+    show('gameOverScreen');
+
+
+    // Winning confetti.
+
+    if (win) {
+
+        for (let i = 0; i < 90; i++) {
+
+            const p = document.createElement('i');
+
+            p.className = 'confetti';
+
+            p.style.cssText = `
+
+                left:${Math.random() * 100}vw;
+
+                background:${
+
+                    ['#ffd76a', '#72eac1', '#fca5d1', '#93c5fd'][i % 4]
+
+                };
+
+                animation-delay:${Math.random()}s;
+
+            `;
+
+            document.body.append(p);
+
+            setTimeout(() => p.remove(), 5200);
+
+        }
 
     }
 
 }
 
 
-// ============================================
-// 29. UPDATE PROGRESS
-// ============================================
+// ==========================================
+// 21. KEYBOARD EVENTS
+// ==========================================
 
-function updateProgress() {
+input.addEventListener('input', e => {
 
-    progressBar.style.width =
+    if (!e.isComposing) {
 
-        `${Math.min(
-            score / targetScore * 100,
-            100
-        )}%`;
-
-}
-
-
-// ============================================
-// 30. STOP GAME
-// ============================================
-
-function stopGame() {
-
-    gameActive = false;
-
-    clearInterval(balloonInterval);
-
-    balloonInterval = null;
-
-
-    // Remove balloons and particles only.
-    // The landscape remains untouched.
-
-    gameArea.querySelectorAll(
-
-        ".balloon, .pop-particle, .floating-score"
-
-    ).forEach(element => element.remove());
-
-    typeInput.value = "";
-
-}
-
-
-// ============================================
-// 31. WINNING CELEBRATION
-// ============================================
-
-function celebrate() {
-
-    const colors = [
-
-        "#60a5fa",
-
-        "#fbbf24",
-
-        "#f472b6",
-
-        "#6ee7b7",
-
-        "#c4b5fd"
-
-    ];
-
-    for (let i = 0; i < 100; i++) {
-
-        const piece =
-            document.createElement("div");
-
-        piece.className =
-            "adventure-confetti";
-
-        piece.style.left =
-            `${Math.random() * 100}vw`;
-
-        piece.style.background =
-            colors[i % colors.length];
-
-        piece.style.setProperty(
-
-            "--fall-time",
-
-            `${2 + Math.random() * 3}s`
-
-        );
-
-        piece.style.setProperty(
-
-            "--drift",
-
-            `${Math.random() * 200 - 100}px`
-
-        );
-
-        document.body.appendChild(piece);
-
-        setTimeout(
-
-            () => piece.remove(),
-
-            5500
-
-        );
+        check();
 
     }
 
-}
+});
+
+input.addEventListener(
+
+    'compositionend',
+
+    () => check()
+
+);
+
+input.addEventListener('keydown', e => {
+
+    if (
+
+        e.key === 'Enter'
+
+        && !e.isComposing
+
+    ) {
+
+        e.preventDefault();
+
+        check(true);
+
+    }
+
+});
 
 
-// ============================================
-// 32. GAME OVER
-// ============================================
+// ==========================================
+// 22. NAVIGATION BUTTONS
+// ==========================================
 
-function endGame() {
+$('back').onclick = home;
 
-    stopGame();
+$('change').onclick = home;
 
-    gameScreen.style.display = "none";
+$('home').onclick = home;
 
-    speedScreen.style.display = "none";
-
-    endTitle.textContent = "Well Done!";
-
-    finalScoreDisplay.textContent =
-        `Your Score: ${score}`;
-
-    gameOverScreen.style.display = "flex";
-
-}
+$('restartBtn').onclick = start;
 
 
-// ============================================
-// 33. WIN GAME
-// ============================================
+// ==========================================
+// 23. FULL SCREEN MODE
+// ==========================================
 
-function winGame() {
+$('full').hidden =
 
-    stopGame();
+    !document.documentElement.requestFullscreen;
 
-    gameScreen.style.display = "none";
+$('full').onclick = async () => {
 
-    speedScreen.style.display = "none";
+    try {
 
-    endTitle.textContent =
-        "Excellent! You Win!";
+        if (document.fullscreenElement) {
 
-    finalScoreDisplay.textContent =
-        `Final Score: ${score}`;
+            await document.exitFullscreen();
 
-    gameOverScreen.style.display = "flex";
+        } else {
 
-    celebrate();
+            await document.documentElement
 
-}
+                .requestFullscreen();
+
+        }
+
+    } catch (e) {
+
+        // Full screen unavailable.
+
+    }
+
+    input.focus();
+
+};
+
+document.addEventListener(
+
+    'fullscreenchange',
+
+    () => {
+
+        $('full').textContent =
+
+            document.fullscreenElement
+
+                ? 'Exit full screen'
+
+                : 'Full screen';
+
+    }
+
+);
 
 
-// ============================================
-// 34. RESPONSIVE SCREEN
-// ============================================
+// ==========================================
+// 24. RESPONSIVE BALLOON POSITIONING
+// ==========================================
 
-window.addEventListener("resize", () => {
+window.addEventListener('resize', () => {
 
-    if (!gameActive) return;
+    balloons().forEach(b => {
 
-    getActiveBalloons().forEach(balloon => {
+        b.style.left = Math.min(
 
-        const maxLeft = Math.max(
+            parseFloat(b.style.left) || 0,
 
-            0,
+            Math.max(
 
-            gameArea.clientWidth
+                0,
 
-            - balloon.offsetWidth - 10
+                area.clientWidth - b.offsetWidth
 
-        );
+            )
 
-        const left =
-            parseFloat(balloon.style.left) || 0;
-
-        balloon.style.left =
-
-            `${Math.min(left, maxLeft)}px`;
-
-        fitBalloonText(balloon);
+        ) + 'px';
 
     });
 
 });
 
 
-// ============================================
-// 35. INITIALISE GAME
-// ============================================
+// ==========================================
+// 25. INITIALISE GAME
+// ==========================================
 
-createLandingPage();
-
-showLandingPage();
+home();
 
 
-// ============================================
-// END OF BALLOON POP — WORLD ADVENTURE
-// ============================================
+// ==========================================
+// END OF BALLOON POP
+// ==========================================
