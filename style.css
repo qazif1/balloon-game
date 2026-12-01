@@ -1350,3 +1350,712 @@ and (max-width: 1399px) {
         justify-content: flex-start;
     }
 }
+
+/* ==========================================
+   BALLOON POP — ADVENTURE EDITION
+========================================== */
+
+
+/* ==========================================
+   GAME ENVIRONMENT
+========================================== */
+
+.game-screen {
+    position: relative;
+    isolation: isolate;
+    background: #79c7df;
+}
+
+.game-area {
+    position: relative;
+    isolation: isolate;
+    background: transparent;
+    overflow: hidden;
+}
+
+.world-background {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.world-background svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+
+/* ==========================================
+   ANIMATED LANDSCAPES
+========================================== */
+
+.world-clouds {
+    animation: cloudTravel 65s linear infinite;
+}
+
+.world-clouds-slow {
+    animation: cloudTravel 110s linear infinite;
+}
+
+.world-far {
+    animation: landscapeDrift 40s ease-in-out infinite alternate;
+}
+
+.world-near {
+    animation: landscapeDrift 25s ease-in-out infinite alternate;
+}
+
+.world-water {
+    animation: waterShimmer 5s ease-in-out infinite alternate;
+}
+
+.world-stars {
+    animation: starGlow 4s ease-in-out infinite alternate;
+}
+
+@keyframes cloudTravel {
+    from {
+        transform: translateX(-120px);
+    }
+
+    to {
+        transform: translateX(180px);
+    }
+}
+
+@keyframes landscapeDrift {
+    from {
+        transform: translateX(-15px);
+    }
+
+    to {
+        transform: translateX(15px);
+    }
+}
+
+@keyframes waterShimmer {
+    from {
+        opacity: 0.45;
+    }
+
+    to {
+        opacity: 0.95;
+    }
+}
+
+@keyframes starGlow {
+    from {
+        opacity: 0.35;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+
+/* ==========================================
+   PREMIUM GAME HEADER
+========================================== */
+
+.game-header {
+    background: rgba(12, 30, 53, 0.94);
+
+    backdrop-filter: blur(18px);
+
+    padding: 10px 20px;
+
+    border-bottom: 1px solid
+        rgba(255, 255, 255, 0.18);
+
+    box-shadow: 0 4px 20px
+        rgba(0, 0, 0, 0.15);
+}
+
+.score,
+.lives,
+.level {
+    background: rgba(255, 255, 255, 0.10);
+
+    border: 1px solid
+        rgba(255, 255, 255, 0.15);
+
+    border-radius: 15px;
+
+    min-height: 48px;
+
+    font-weight: 800;
+}
+
+.score {
+    color: #a7f3d0;
+}
+
+.lives {
+    color: #fecdd3;
+}
+
+.level {
+    color: #ffffff;
+}
+
+
+/* ==========================================
+   WORLD TITLE
+========================================== */
+
+.world-title {
+    position: absolute;
+
+    top: 18px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    z-index: -1;
+
+    padding: 9px 22px;
+
+    border-radius: 100px;
+
+    background: rgba(10, 35, 55, 0.28);
+
+    backdrop-filter: blur(8px);
+
+    color: white;
+
+    font-size: 0.85rem;
+    font-weight: 700;
+
+    letter-spacing: 3px;
+
+    text-transform: uppercase;
+
+    white-space: nowrap;
+
+    pointer-events: none;
+}
+
+
+/* ==========================================
+   EXTRA LARGE HOT-AIR BALLOONS
+========================================== */
+
+.balloon {
+    --balloon-width: 260px !important;
+    --balloon-height: 295px !important;
+
+    width: var(--balloon-width);
+    height: var(--balloon-height);
+
+    max-width: 90cqw;
+    max-height: 72cqh;
+
+    z-index: 5;
+
+    border-radius:
+        50% 50% 46% 46% /
+        42% 42% 58% 58%;
+
+    border: 2px solid
+        rgba(255, 255, 255, 0.45);
+
+    background:
+        radial-gradient(
+            ellipse at 26% 18%,
+            rgba(255, 255, 255, 0.80),
+            transparent 24%
+        ),
+        repeating-linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.08) 0%,
+            transparent 14%,
+            rgba(0, 0, 0, 0.07) 24%
+        ),
+        radial-gradient(
+            ellipse at 32% 24%,
+            var(--balloon-light),
+            var(--balloon-main) 45%,
+            var(--balloon-dark) 100%
+        );
+
+    box-shadow:
+        inset 12px 10px 30px
+        rgba(255, 255, 255, 0.22),
+
+        inset -15px -20px 35px
+        rgba(0, 0, 0, 0.20),
+
+        0 12px 25px
+        rgba(0, 0, 0, 0.18);
+
+    color: #ffffff;
+
+    font-weight: 850;
+
+    text-shadow:
+        0 2px 3px rgba(0, 0, 0, 0.5),
+        0 4px 10px rgba(0, 0, 0, 0.25);
+
+    overflow: visible;
+}
+
+
+/* ==========================================
+   BALLOON ROPES
+========================================== */
+
+.balloon::before {
+    content: "";
+
+    position: absolute;
+
+    top: 91%;
+    left: 50%;
+
+    width: 38%;
+    height: 62px;
+
+    transform: translateX(-50%);
+
+    border-radius: 0;
+
+    background:
+        linear-gradient(
+            73deg,
+            transparent 47%,
+            #806342 48%,
+            #806342 51%,
+            transparent 52%
+        ) left center / 50% 100% no-repeat,
+
+        linear-gradient(
+            -73deg,
+            transparent 47%,
+            #806342 48%,
+            #806342 51%,
+            transparent 52%
+        ) right center / 50% 100% no-repeat;
+
+    pointer-events: none;
+}
+
+
+/* ==========================================
+   WICKER BASKET
+========================================== */
+
+.balloon::after {
+    content: "";
+
+    position: absolute;
+
+    top: calc(91% + 53px);
+    left: 50%;
+
+    width: 25%;
+    height: 34px;
+
+    transform: translateX(-50%);
+
+    clip-path: none;
+
+    border-radius: 4px 4px 12px 12px;
+
+    border: 3px solid #79502b;
+
+    background:
+        repeating-linear-gradient(
+            0deg,
+            transparent 0px,
+            transparent 5px,
+            rgba(85, 48, 20, 0.35) 6px,
+            transparent 8px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            #bd8a50 0px,
+            #bd8a50 6px,
+            #9d6937 7px,
+            #d8ac70 10px
+        );
+
+    box-shadow: 0 5px 8px
+        rgba(0, 0, 0, 0.15);
+}
+
+
+/* ==========================================
+   BALLOON COLOURS
+========================================== */
+
+.balloon.red {
+    --balloon-light: #ffb4a2;
+    --balloon-main: #f04444;
+    --balloon-dark: #a51d32;
+}
+
+.balloon.blue {
+    --balloon-light: #b9dcff;
+    --balloon-main: #4778e8;
+    --balloon-dark: #253d99;
+}
+
+.balloon.green {
+    --balloon-light: #bbf7d0;
+    --balloon-main: #24a66c;
+    --balloon-dark: #126044;
+}
+
+.balloon.yellow {
+    --balloon-light: #fff2ad;
+    --balloon-main: #f5b82e;
+    --balloon-dark: #d27a13;
+
+    color: #422006;
+    text-shadow: none;
+}
+
+.balloon.purple {
+    --balloon-light: #ead7ff;
+    --balloon-main: #a275e6;
+    --balloon-dark: #6342ad;
+}
+
+
+/* ==========================================
+   GOLD BONUS BALLOONS
+========================================== */
+
+.balloon.bonus {
+    --balloon-light: #fffbd0;
+    --balloon-main: #ffd447;
+    --balloon-dark: #c98b13;
+
+    color: #422006;
+
+    text-shadow: none;
+
+    border: 4px solid #fff4ad;
+
+    box-shadow:
+        0 0 25px rgba(255, 221, 72, 0.8),
+        0 0 55px rgba(255, 221, 72, 0.4),
+        inset 10px 10px 30px
+        rgba(255, 255, 255, 0.4);
+}
+
+
+/* ==========================================
+   FLOATING ANIMATION
+========================================== */
+
+@keyframes adventureFloat {
+
+    0% {
+        bottom: 0;
+        transform: translateX(0) rotate(-2deg);
+        opacity: 1;
+    }
+
+    25% {
+        transform: translateX(5px) rotate(2deg);
+    }
+
+    50% {
+        transform: translateX(-5px) rotate(-2deg);
+    }
+
+    75% {
+        transform: translateX(5px) rotate(2deg);
+    }
+
+    90% {
+        bottom: max(
+            0px,
+            calc(
+                100% -
+                min(var(--balloon-height), 72cqh)
+            )
+        );
+
+        opacity: 1;
+    }
+
+    100% {
+        bottom: 100%;
+        transform: translateX(0);
+        opacity: 0;
+    }
+}
+
+
+/* ==========================================
+   POPPING PARTICLES
+========================================== */
+
+.pop-particle {
+    position: absolute;
+
+    z-index: 30;
+
+    width: 12px;
+    height: 12px;
+
+    border-radius: 50%;
+
+    pointer-events: none;
+
+    animation: particleBurst
+        0.7s ease-out forwards;
+}
+
+@keyframes particleBurst {
+
+    0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+    }
+
+    100% {
+        transform:
+            translate(var(--dx), var(--dy))
+            scale(0);
+
+        opacity: 0;
+    }
+}
+
+
+/* ==========================================
+   FLOATING POINTS
+========================================== */
+
+.floating-score {
+    position: absolute;
+
+    z-index: 40;
+
+    color: white;
+
+    font-size: 3rem;
+    font-weight: 900;
+
+    text-shadow:
+        0 3px 8px rgba(0, 0, 0, 0.5);
+
+    pointer-events: none;
+
+    animation: scoreRise
+        1.1s ease-out forwards;
+}
+
+.floating-score.gold {
+    color: #fff176;
+}
+
+@keyframes scoreRise {
+
+    from {
+        transform: translate(-50%, 0);
+        opacity: 1;
+    }
+
+    to {
+        transform: translate(-50%, -110px);
+        opacity: 0;
+    }
+}
+
+
+/* ==========================================
+   TYPING AREA
+========================================== */
+
+.typing-box {
+    background: rgba(12, 30, 53, 0.94);
+
+    backdrop-filter: blur(18px);
+
+    border-top: 1px solid
+        rgba(255, 255, 255, 0.20);
+
+    padding: 10px 20px 14px;
+}
+
+.typing-box input {
+    max-width: 900px;
+
+    background: #ffffff;
+
+    border: 3px solid #93c5fd;
+
+    border-radius: 18px;
+
+    color: #17334c;
+
+    font-size: 2rem;
+    font-weight: 750;
+
+    box-shadow: 0 5px 25px
+        rgba(0, 0, 0, 0.15);
+}
+
+.typing-box input:focus {
+    border-color: #60a5fa;
+
+    box-shadow:
+        0 0 0 5px rgba(96, 165, 250, 0.2);
+}
+
+
+/* ==========================================
+   FULL SCREEN BUTTON
+========================================== */
+
+.fullscreen-btn {
+    padding: 12px 18px;
+
+    border: 1px solid
+        rgba(255, 255, 255, 0.25);
+
+    border-radius: 12px;
+
+    background: rgba(255, 255, 255, 0.12);
+
+    color: white;
+
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.fullscreen-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+
+/* ==========================================
+   WINNING CONFETTI
+========================================== */
+
+.adventure-confetti {
+    position: fixed;
+
+    top: -20px;
+
+    z-index: 999;
+
+    width: 12px;
+    height: 18px;
+
+    pointer-events: none;
+
+    animation: confettiFall
+        var(--fall-time) linear forwards;
+}
+
+@keyframes confettiFall {
+
+    from {
+        transform: translateY(-20px) rotate(0);
+    }
+
+    to {
+        transform:
+            translateY(110vh)
+            translateX(var(--drift))
+            rotate(720deg);
+    }
+}
+
+
+/* ==========================================
+   LARGE CLASSROOM SCREENS
+========================================== */
+
+@media (min-width: 1400px) {
+
+    .balloon {
+        --balloon-width: 300px !important;
+        --balloon-height: 340px !important;
+    }
+}
+
+
+/* ==========================================
+   TABLETS
+========================================== */
+
+@media (max-width: 900px) {
+
+    .balloon {
+        --balloon-width: 200px !important;
+        --balloon-height: 230px !important;
+    }
+
+    .fullscreen-btn {
+        padding: 8px;
+        font-size: 0.8rem;
+    }
+}
+
+
+/* ==========================================
+   MOBILE PHONES
+========================================== */
+
+@media (max-width: 600px) {
+
+    .balloon {
+        --balloon-width: 150px !important;
+        --balloon-height: 175px !important;
+    }
+
+    .balloon::before {
+        height: 36px;
+    }
+
+    .balloon::after {
+        top: calc(91% + 30px);
+        height: 23px;
+    }
+
+    .world-title {
+        top: 8px;
+        font-size: 0.65rem;
+        letter-spacing: 1px;
+    }
+
+    .floating-score {
+        font-size: 2rem;
+    }
+
+    .typing-box input {
+        font-size: 1.5rem;
+    }
+}
+
+
+/* ==========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .world-clouds,
+    .world-clouds-slow,
+    .world-far,
+    .world-near,
+    .world-stars,
+    .world-water {
+        animation: none;
+    }
+
+    .pop-particle,
+    .adventure-confetti {
+        display: none;
+    }
+}
