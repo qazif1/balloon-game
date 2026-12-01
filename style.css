@@ -1114,3 +1114,6 @@ footer {
         animation: none;
     }
 }
+.balloon {
+    cursor: pointer;
+}
