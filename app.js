@@ -1,9 +1,10 @@
 
 'use strict';
 
-// ==========================================
-// 1. LEARNING CONTENT
-// ==========================================
+
+// =========================================
+// LEARNING LEVELS
+// =========================================
 
 const $ = id => document.getElementById(id);
 
@@ -17,94 +18,146 @@ const numbers = Array.from(
 );
 
 const levels = [
-    ['Small Letters', 'a b c', lower],
-    ['Capital Letters', 'A B C', upper],
-    ['Mixed Letters', 'a B c', [...lower, ...upper]],
-    ['Numbers', '1 2 3', numbers],
-    ['Letters and Numbers', 'A 5 b',
-        [...lower, ...upper, ...numbers]],
-    ['Action Words', 'cook',
-        'close dance draw drink eat jump listen open play read run sing sit sleep stand swim walk wash write cook'.split(' ')]
+
+    {
+        name: 'Small Letters',
+        example: 'a b c',
+        words: lower,
+        duration: [40, 30, 20]
+    },
+
+    {
+        name: 'Capital Letters',
+        example: 'A B C',
+        words: upper,
+        duration: [40, 30, 20]
+    },
+
+    {
+        name: 'Mixed Letters',
+        example: 'a B c',
+        words: [...lower, ...upper],
+        duration: [40, 30, 20]
+    },
+
+    {
+        name: 'Numbers',
+        example: '1 2 3',
+        words: numbers,
+        duration: [40, 30, 20]
+    },
+
+    {
+        name: 'Letters and Numbers',
+        example: 'A 5 b',
+        words: [...lower, ...upper, ...numbers],
+        duration: [45, 35, 25]
+    },
+
+    {
+        name: 'Action Words',
+        example: 'cook',
+
+        words: [
+            'close', 'dance', 'draw',
+            'drink', 'eat', 'jump',
+            'listen', 'open', 'play',
+            'read', 'run', 'sing',
+            'sit', 'sleep', 'stand',
+            'swim', 'walk', 'wash',
+            'write', 'cook'
+        ],
+
+        duration: [60, 45, 30]
+    }
+
 ];
 
 
-// ==========================================
-// 2. SPEED SETTINGS
-// ==========================================
+// =========================================
+// SPEED SETTINGS
+// =========================================
 
 const speeds = ['Slow', 'Medium', 'Fast'];
 
-const durations = [
-    [40, 30, 20],
-    [40, 30, 20],
-    [40, 30, 20],
-    [40, 30, 20],
-    [45, 35, 25],
-    [60, 45, 30]
-];
-
 const intervals = [12000, 8000, 5000];
 
+const maximumBalloons = [2, 3, 4];
 
-// ==========================================
-// 3. LANDSCAPE COLOURS
-// ==========================================
+const targetScore = 100;
+
+
+// =========================================
+// LANDSCAPE COLOURS
+// =========================================
 
 const palettes = [
-    ['#278cc9', '#d1f5ef', '#83b9cf', '#449c9c', '#246e69'],
-    ['#448ac5', '#e6f4ef', '#a2b8d1', '#638e85', '#285c51'],
-    ['#48cbd9', '#07365c', '#278da6', '#176a85', '#10485e'],
-    ['#d97565', '#ffe6ab', '#e9b777', '#ce8e4c', '#a86a40'],
-    ['#17133e', '#594b98', '#65538d', '#423568', '#241c47'],
-    ['#69b8b4', '#e3f4c3', '#87b9a1', '#438d73', '#185747']
+
+    ['#319bd5', '#d2f5ee',
+     '#93c7d4', '#559e9b', '#28776e'],
+
+    ['#428fcb', '#e2f4ec',
+     '#9cb5ce', '#63978b', '#285f51'],
+
+    ['#4cd6dc', '#07355d',
+     '#278ca8', '#176d89', '#10465e'],
+
+    ['#e88b76', '#ffe6ac',
+     '#efbd80', '#d39150', '#a96a40'],
+
+    ['#151332', '#59458f',
+     '#6b5899', '#423568', '#241c47'],
+
+    ['#6dbfbd', '#e6f5c9',
+     '#88baa3', '#438c73', '#185747']
+
 ];
 
 const repeat = (n, fn) =>
-    Array.from({ length: n }, (_, i) => fn(i)).join('');
+
+    Array.from(
+        { length: n },
+        (_, i) => fn(i)
+    ).join('');
 
 
-// ==========================================
-// 4. LANDSCAPE ENGINE
-// ==========================================
+// =========================================
+// LANDSCAPE ILLUSTRATIONS
+// =========================================
 
 function landscape(k, id) {
 
-    const [top, bottom, far, near, ground] = palettes[k];
-
-
-    // CLOUDS
+    const [top, bottom, far, near, ground] =
+        palettes[k];
 
     const cloud = (x, y, s) => `
 
         <g transform="translate(${x} ${y}) scale(${s})"
-           fill="#fff">
+           fill="white">
 
-            <ellipse rx="100" ry="25"/>
+            <ellipse rx="110" ry="28"/>
 
-            <circle cx="-42" cy="-15" r="35"/>
+            <circle cx="-45" cy="-16" r="37"/>
 
-            <circle cy="-30" r="45"/>
+            <circle cy="-35" r="49"/>
 
-            <circle cx="48" cy="-12" r="32"/>
+            <circle cx="52" cy="-15" r="34"/>
 
         </g>
 
     `;
 
-
-    // TREES
-
     const tree = (x, y, s, c) => `
 
         <g transform="translate(${x} ${y}) scale(${s})">
 
-            <rect x="-5" y="-10"
-                  width="10" height="35"
-                  fill="#70533e"/>
+            <rect x="-6" y="-5"
+                  width="12" height="40"
+                  fill="#76563e"/>
 
             <path d="
                 M0 -150
-                L-42 -70
+                L-43 -70
                 H-22
                 L-60 -25
                 H-30
@@ -113,123 +166,179 @@ function landscape(k, id) {
                 L30 -25
                 H60
                 L22 -70
-                H42Z
+                H43Z
             " fill="${c}"/>
 
         </g>
 
     `;
 
-
-    // FLOATING ISLANDS
-
     const island = (x, y, s) => `
 
         <g transform="translate(${x} ${y}) scale(${s})">
 
             <path d="
-                M-145 0
-                L-95 75
+                M-150 0
+                L-100 75
                 -20 170
-                35 105
-                145 0Z
-            " fill="#547b91"/>
+                45 110
+                150 0Z
+            " fill="#608699"/>
 
             <path d="
-                M-95 75
+                M-100 75
                 L-20 170
-                10 55
-                35 105
-            " fill="#355c73"/>
+                15 55
+                45 110
+            " fill="#3e657d"/>
 
-            <ellipse rx="150" ry="25"
-                     fill="#408e65"/>
+            <ellipse rx="155" ry="28"
+                     fill="#4b976b"/>
 
-            <ellipse cy="-8" rx="135" ry="15"
-                     fill="#a1d68c"/>
+            <ellipse cy="-9" rx="140" ry="17"
+                     fill="#a8d88d"/>
 
             <path d="
-                M40 0
-                Q20 70 40 150
-                T30 230
-            " stroke="#d0faff"
-               stroke-width="12"
-               fill="none"
+                M45 0
+                Q25 65 45 140
+                T35 240
+            " fill="none"
+               stroke="#d2fbff"
+               stroke-width="14"
                class="shimmer"/>
 
-            ${tree(-60, -15, .4, '#28634e')}
+            ${tree(-65, -15, .5, '#28674f')}
 
-            ${tree(-15, -15, .3, '#367d57')}
+            ${tree(-12, -15, .35, '#3d845b')}
 
         </g>
 
     `;
-
-
-    // FISH
 
     const fish = (x, y, s, c) => `
 
         <g transform="translate(${x} ${y}) scale(${s})"
            fill="${c}">
 
-            <ellipse rx="26" ry="13"/>
+            <ellipse rx="28" ry="14"/>
 
-            <path d="M-20 0 L-45 -19 V19Z"/>
+            <path d="M-22 0 L-46 -20 V20Z"/>
 
-            <circle cx="13" cy="-3"
-                    r="2" fill="#123"/>
+            <circle cx="14" cy="-4"
+                    r="3" fill="#173c52"/>
 
         </g>
 
     `;
 
+    const hotAir = (x, y, s, c) => `
+
+        <g transform="translate(${x} ${y}) scale(${s})">
+
+            <ellipse rx="43" ry="52"
+                     fill="${c}"/>
+
+            <ellipse rx="17" ry="52"
+                     fill="white"
+                     opacity=".24"/>
+
+            <ellipse cx="-15" cy="-24"
+                     rx="12" ry="18"
+                     fill="white"
+                     opacity=".28"/>
+
+            <path d="
+                M-15 45 L-9 70
+                M15 45 L9 70
+            " fill="none"
+               stroke="#79583e"
+               stroke-width="3"/>
+
+            <rect x="-14" y="69"
+                  width="28" height="17"
+                  rx="4" fill="#a77c4d"/>
+
+        </g>
+
+    `;
 
     let art = '';
 
 
-    // ======================================
-    // LEVEL 1 — SMALL LETTERS
-    // Floating islands and waterfalls
-    // ======================================
+// =========================================
+// LEVEL 1 — SKY AND FLOATING ISLANDS
+// =========================================
 
     if (k === 0) {
 
         art = `
 
-            <g class="slow-drift" opacity=".6">
+            <circle cx="1300" cy="150"
+                    r="95"
+                    fill="#fff4c5"
+                    opacity=".9"/>
 
-                ${cloud(180, 140, 1.4)}
+            <g class="slow-drift" opacity=".7">
 
-                ${cloud(700, 100, 1)}
+                ${cloud(170, 160, 1.4)}
 
-                ${cloud(1250, 180, 1.6)}
+                ${cloud(720, 110, 1.2)}
+
+                ${cloud(1350, 240, 1.5)}
 
             </g>
 
-            <g opacity=".45">
+            <path d="
+                M0 750
+                L230 430
+                460 690
+                780 390
+                1100 700
+                1400 460
+                1600 740
+                V900 H0Z
+            " fill="${far}" opacity=".5"/>
 
-                ${island(220, 390, .55)}
+            <path d="
+                M0 800
+                Q400 620 800 800
+                T1600 760
+                V900 H0Z
+            " fill="${near}" opacity=".65"/>
 
-                ${island(1050, 340, .45)}
+            <g opacity=".65">
 
-                ${island(1450, 400, .65)}
+                ${island(280, 400, .55)}
+
+                ${island(1120, 350, .45)}
+
+                ${island(1460, 450, .6)}
 
             </g>
 
             <g class="drift">
 
-                ${island(40, 680, 1.7)}
+                ${island(40, 690, 1.65)}
 
-                ${island(1480, 650, 1.5)}
+                ${island(1500, 650, 1.5)}
 
             </g>
 
-            <g opacity=".45" class="slow-drift">
+            <g class="slow-drift">
 
-                ${cloud(420, 760, 1.7)}
+                ${hotAir(220, 210, .85, '#e5a45c')}
 
-                ${cloud(950, 780, 2)}
+                ${hotAir(1250, 370, .6, '#b58bd8')}
+
+                ${hotAir(1050, 150, .4, '#ef8e95')}
+
+            </g>
+
+            <g opacity=".6" class="slow-drift">
+
+                ${cloud(350, 850, 2)}
+
+                ${cloud(1050, 860, 2.4)}
 
             </g>
 
@@ -238,103 +347,109 @@ function landscape(k, id) {
     }
 
 
-    // ======================================
-    // LEVEL 2 — CAPITAL LETTERS
-    // Mountains and lakes
-    // ======================================
+// =========================================
+// LEVEL 2 — MOUNTAINS AND LAKE
+// =========================================
 
     if (k === 1) {
 
         art = `
 
-            <circle cx="1250" cy="140"
-                    r="80" fill="#fff3c4"/>
+            <circle cx="1280" cy="140"
+                    r="85" fill="#fff2c2"/>
 
-            <g class="slow-drift" opacity=".6">
+            <g class="slow-drift" opacity=".7">
 
-                ${cloud(200, 140, 1.3)}
+                ${cloud(220, 150, 1.3)}
 
-                ${cloud(900, 100, 1.2)}
+                ${cloud(850, 100, 1.2)}
 
             </g>
 
             <path d="
-                M0 650
+                M0 670
                 L250 170
-                490 520
+                500 540
                 800 100
-                1110 520
-                1400 210
-                1600 650Z
+                1100 540
+                1400 200
+                1600 670Z
             " fill="${far}"/>
 
             <path d="
-                M170 280
-                L250 170
-                330 285
-                250 250Z
+                M170 300 L250 170
+                340 300 250 260Z
 
-                M700 240
-                L800 100
-                910 255
-                800 215Z
+                M690 250 L800 100
+                920 260 800 220Z
 
-                M1320 315
-                L1400 210
-                1490 320
-                1400 290Z
-            " fill="#f4fbff"/>
+                M1320 320 L1400 200
+                1500 330 1400 290Z
+            " fill="#f3fbff"/>
 
             <path d="
-                M0 640
-                Q300 460 650 660
+                M0 650
+                Q300 460 650 670
                 T1250 610
                 T1600 650
                 V900 H0Z
             " fill="${near}"/>
 
             <ellipse cx="800" cy="790"
-                     rx="550" ry="95"
-                     fill="#8dc7d3"/>
+                     rx="600" ry="105"
+                     fill="#8bc9d7"/>
 
-            <g>
+            <g stroke="#d7f4f5"
+               opacity=".5"
+               class="shimmer">
 
-                ${repeat(16, i =>
-                    tree(
-                        i * 110,
-                        850 + Math.sin(i) * 35,
-                        .6 + i % 3 * .25,
-                        ground
-                    )
-                )}
+                ${repeat(12, i => `
+
+                    <path d="
+                        M${350 + i * 60}
+                        ${760 + i % 3 * 25}
+                        h${50 + i % 4 * 20}
+                    " stroke-width="3"/>
+
+                `)}
 
             </g>
+
+            ${repeat(17, i =>
+
+                tree(
+                    i * 105,
+                    850 + Math.sin(i) * 35,
+                    .65 + i % 3 * .3,
+                    ground
+                )
+
+            )}
 
         `;
 
     }
 
 
-    // ======================================
-    // LEVEL 3 — MIXED LETTERS
-    // Underwater landscape
-    // ======================================
+// =========================================
+// LEVEL 3 — UNDERWATER
+// =========================================
 
     if (k === 2) {
 
         art = `
 
-            <g fill="#d9ffff"
+            <g fill="#e2ffff"
                opacity=".15"
                class="shimmer">
 
-                ${repeat(5, i => `
+                ${repeat(6, i => `
 
                     <path d="
-                        M${i * 350} 0
-                        h100
+                        M${i * 300} 0
+                        h90
                         l420 900
-                        h-250Z
+                        h-240Z
                     "/>
 
                 `)}
@@ -343,50 +458,53 @@ function landscape(k, id) {
 
             <g class="drift">
 
-                ${fish(250, 250, 1.4, '#b8e9e8')}
+                ${fish(240, 250, 1.4, '#c1efef')}
 
-                ${fish(350, 280, .8, '#b8e9e8')}
+                ${fish(340, 285, .8, '#c1efef')}
 
-                ${fish(1150, 380, 1.6, '#f7bc62')}
+                ${fish(1180, 360, 1.7, '#ffd17d')}
 
-                ${fish(1250, 350, .8, '#e7a2b8')}
+                ${fish(1280, 410, 1, '#eca2bd')}
+
+                ${fish(600, 180, .6, '#e1f8f8')}
 
             </g>
 
             <path d="
                 M0 730
-                Q300 670 600 760
+                Q300 650 600 760
                 T1200 720
                 T1600 750
                 V900 H0Z
             " fill="${near}"/>
 
-            ${repeat(18, i => `
+            ${repeat(22, i => `
 
                 <path d="
-                    M${i * 95} 900
-                    q-50 -110
-                    10 -${90 + i % 4 * 30}
+                    M${i * 78} 900
+                    q-55 -100
+                    10 -${90 + i % 5 * 25}
                 " fill="none"
                    stroke="${i % 2
-                        ? '#38b6a0'
-                        : '#217f87'}"
-                   stroke-width="16"
+                        ? '#3ab8a4'
+                        : '#217e88'}"
+                   stroke-width="15"
                    stroke-linecap="round"/>
 
             `)}
 
             <g class="shimmer"
                fill="none"
-               stroke="#c8ffff"
+               stroke="#c9ffff"
+               stroke-width="2"
                opacity=".6">
 
-                ${repeat(30, i => `
+                ${repeat(35, i => `
 
                     <circle
                         cx="${i * 137 % 1600}"
                         cy="${i * 83 % 900}"
-                        r="${3 + i % 8}"
+                        r="${3 + i % 9}"
                     />
 
                 `)}
@@ -398,17 +516,16 @@ function landscape(k, id) {
     }
 
 
-    // ======================================
-    // LEVEL 4 — NUMBERS
-    // Desert and oasis
-    // ======================================
+// =========================================
+// LEVEL 4 — DESERT
+// =========================================
 
     if (k === 3) {
 
         art = `
 
-            <circle cx="1150" cy="240"
-                    r="115" fill="#fff0b0"/>
+            <circle cx="1160" cy="240"
+                    r="125" fill="#fff0ad"/>
 
             <path d="
                 M0 570
@@ -418,40 +535,41 @@ function landscape(k, id) {
             " fill="${far}"/>
 
             <path d="
-                M0 670
+                M0 680
                 Q400 450 800 680
                 T1600 620
                 V900 H0Z
             " fill="${near}"/>
 
             <path d="
-                M0 780
+                M0 800
                 Q400 590 850 780
                 T1600 730
                 V900 H0Z
             " fill="${ground}"/>
 
-            <ellipse cx="1300" cy="820"
-                     rx="270" ry="50"
-                     fill="#75b8ad"/>
+            <ellipse cx="1290" cy="830"
+                     rx="280" ry="55"
+                     fill="#79bdb2"/>
 
-            ${[120, 230, 1400, 1510].map(x => `
+            ${[120, 240, 1400, 1510].map(x => `
 
                 <g transform="translate(${x} 850)">
 
                     <path d="
                         M0 0
                         Q-20 -80 8 -155
-                    " stroke="#80563c"
-                       stroke-width="13"
+                    " stroke="#81573c"
+                       stroke-width="14"
                        fill="none"/>
 
                     <path d="
                         M8 -155
-                        Q-80 -215 -115 -145
+
+                        Q-85 -215 -120 -145
                         Q-45 -180 8 -155
 
-                        Q90 -220 130 -140
+                        Q90 -220 135 -140
                         Q65 -180 8 -155
 
                         Q-20 -240 25 -250
@@ -462,21 +580,36 @@ function landscape(k, id) {
 
                         Q100 -150 90 -85
                         Q50 -130 8 -155
-                    " fill="#397d60"/>
+                    " fill="#397f60"/>
 
                 </g>
 
             `).join('')}
+
+            <g fill="#fff3cd"
+               opacity=".45"
+               class="slow-drift">
+
+                ${repeat(25, i => `
+
+                    <circle
+                        cx="${i * 157 % 1600}"
+                        cy="${500 + i * 71 % 350}"
+                        r="2"
+                    />
+
+                `)}
+
+            </g>
 
         `;
 
     }
 
 
-    // ======================================
-    // LEVEL 5 — LETTERS AND NUMBERS
-    // Space, stars and planets
-    // ======================================
+// =========================================
+// LEVEL 5 — SPACE
+// =========================================
 
     if (k === 4) {
 
@@ -484,7 +617,7 @@ function landscape(k, id) {
 
             <g class="shimmer">
 
-                ${repeat(160, i => `
+                ${repeat(180, i => `
 
                     <circle
                         cx="${i * 137.5 % 1600}"
@@ -499,25 +632,31 @@ function landscape(k, id) {
             </g>
 
             <ellipse cx="750" cy="350"
-                     rx="620" ry="180"
-                     fill="#b58de5"
+                     rx="650" ry="180"
+                     fill="#bc94ec"
                      opacity=".15"
                      transform="rotate(-25 750 350)"/>
 
             <g class="slow-drift">
 
                 <circle cx="1250" cy="240"
-                        r="125" fill="#bc92d4"/>
+                        r="125"
+                        fill="#bc93d8"/>
 
                 <ellipse cx="1250" cy="240"
-                         rx="210" ry="40"
+                         rx="215" ry="42"
                          fill="none"
-                         stroke="#e0c9ed"
-                         stroke-width="17"
+                         stroke="#e3cdef"
+                         stroke-width="18"
                          transform="rotate(-25 1250 240)"/>
 
                 <circle cx="180" cy="180"
-                        r="65" fill="#649fc7"/>
+                        r="70"
+                        fill="#72a9d1"/>
+
+                <circle cx="480" cy="110"
+                        r="24"
+                        fill="#e9ae91"/>
 
             </g>
 
@@ -541,29 +680,30 @@ function landscape(k, id) {
     }
 
 
-    // ======================================
-    // LEVEL 6 — ACTION WORDS
-    // Forest and waterfalls
-    // ======================================
+// =========================================
+// LEVEL 6 — FOREST AND WATERFALL
+// =========================================
 
     if (k === 5) {
 
         art = `
 
-            <circle cx="800" cy="170"
+            <circle cx="800" cy="160"
                     r="110"
                     fill="#fff8cc"
-                    opacity=".8"/>
+                    opacity=".9"/>
 
-            <g opacity=".6">
+            <g opacity=".65">
 
                 ${repeat(18, i =>
+
                     tree(
                         i * 100,
                         650,
                         1.5 + i % 4 * .35,
                         far
                     )
+
                 )}
 
             </g>
@@ -577,16 +717,23 @@ function landscape(k, id) {
             " fill="${near}"/>
 
             <path d="
-                M1080 510
+                M1030 500
+                L1180 500
+                1250 800
+                950 800Z
+            " fill="#688c80"/>
+
+            <path d="
+                M1080 500
                 Q1040 650 1100 790
                 H1180
-                Q1130 650 1160 510Z
-            " fill="#c6f3eb"
+                Q1130 650 1160 500Z
+            " fill="#cef8f0"
                class="shimmer"/>
 
-            <ellipse cx="1140" cy="800"
-                     rx="260" ry="55"
-                     fill="#84d4cb"/>
+            <ellipse cx="1140" cy="810"
+                     rx="290" ry="60"
+                     fill="#87d6cd"/>
 
             ${tree(30, 850, 3.1, ground)}
 
@@ -596,12 +743,12 @@ function landscape(k, id) {
 
             <g class="shimmer" fill="#fff7ac">
 
-                ${repeat(35, i => `
+                ${repeat(45, i => `
 
                     <circle
                         cx="${i * 137 % 1600}"
                         cy="${300 + i * 83 % 550}"
-                        r="3"
+                        r="${2 + i % 3}"
                     />
 
                 `)}
@@ -613,7 +760,9 @@ function landscape(k, id) {
     }
 
 
-    // RETURN COMPLETE LANDSCAPE
+// =========================================
+// COMPLETE SVG LANDSCAPE
+// =========================================
 
     return `
 
@@ -624,11 +773,15 @@ function landscape(k, id) {
             <defs>
 
                 <linearGradient id="${id}"
-                                x2="0" y2="1">
+                                x1="0%"
+                                y1="0%"
+                                x2="0%"
+                                y2="100%">
 
-                    <stop stop-color="${top}"/>
+                    <stop offset="0%"
+                          stop-color="${top}"/>
 
-                    <stop offset="1"
+                    <stop offset="100%"
                           stop-color="${bottom}"/>
 
                 </linearGradient>
@@ -648,172 +801,171 @@ function landscape(k, id) {
 }
 
 
-// ==========================================
-// 5. DISPLAY LANDSCAPE
-// ==========================================
+// =========================================
+// DISPLAY LANDSCAPE
+// =========================================
 
-function setLandscape(k) {
+function setLandscape(index) {
 
     $('landscape').innerHTML =
-        landscape(k, 'mainSky');
+
+        landscape(index, 'mainLandscape');
 
 }
 
 
-// ==========================================
-// 6. SCREEN MANAGEMENT
-// ==========================================
+// =========================================
+// SCREEN MANAGEMENT
+// =========================================
 
 const screens = [
 
     'landingPage',
-
     'speedScreen',
-
     'gameScreen',
-
     'gameOverScreen'
 
 ];
 
-function show(id) {
+function showScreen(id) {
 
-    screens.forEach(s => {
+    screens.forEach(name => {
 
-        $(s).hidden = s !== id;
+        $(name).hidden = name !== id;
 
     });
 
 }
 
 
-// ==========================================
-// 7. GAME VARIABLES
-// ==========================================
+// =========================================
+// GAME VARIABLES
+// =========================================
 
-let level = 0;
+let selectedLevel = 0;
 
-let speed = 0;
+let selectedSpeed = 0;
 
 let score = 0;
 
 let lives = 3;
 
-let active = false;
+let gameActive = false;
 
 let timer = null;
 
-let pool = [];
+let wordPool = [];
 
-let next = 0;
+let nextSpawn = 0;
 
 const area = $('gameArea');
 
 const input = $('typeInput');
 
 
-// ==========================================
-// 8. SOUND EFFECTS
-// ==========================================
+// =========================================
+// SOUND EFFECTS
+// =========================================
 
-const sounds = [
+const popSound = new Audio('./pop.mp3');
 
-    new Audio('pop.mp3'),
+const bonusSound = new Audio('./bonus-pop.mp3');
 
-    new Audio('bonus-pop.mp3')
+popSound.volume = 0.7;
 
-];
+bonusSound.volume = 0.8;
 
-function sound(b) {
+function playSound(bonus) {
 
-    const a = sounds[+b];
+    const audio = bonus ? bonusSound : popSound;
 
-    a.currentTime = 0;
+    audio.currentTime = 0;
 
-    a.play().catch(() => {});
+    audio.play().catch(() => {});
 
 }
 
 
-// ==========================================
-// 9. CREATE LANDING PAGE CARDS
-// ==========================================
+// =========================================
+// CREATE LEVEL CARDS
+// =========================================
 
-levels.forEach(([name, example], i) => {
+levels.forEach((level, index) => {
 
-    const b = document.createElement('button');
+    const button = document.createElement('button');
 
-    b.className = 'level-card';
+    button.type = 'button';
 
-    b.innerHTML = `
+    button.className = 'level-card';
+
+    button.innerHTML = `
 
         <div class="card-art"
              aria-hidden="true">
 
-            ${landscape(i, 'cardSky' + i)}
+            ${landscape(index, 'cardSky' + index)}
 
         </div>
 
         <div class="card-content">
 
-            <small>LEVEL ${i + 1}</small>
+            <small>LEVEL ${index + 1}</small>
 
             <span class="example">
 
-                ${example}
+                ${level.example}
 
             </span>
 
-            <strong>
-
-                ${name}
-
-            </strong>
+            <strong>${level.name}</strong>
 
         </div>
 
     `;
 
-    b.onclick = () => {
+    button.addEventListener('click', () => {
 
-        level = i;
+        selectedLevel = index;
 
-        setLandscape(i);
+        setLandscape(index);
 
-        $('chosenLevel').textContent = name;
+        $('chosenLevel').textContent = level.name;
 
-        show('speedScreen');
+        showScreen('speedScreen');
 
-    };
+    });
 
-    $('levels').append(b);
+    $('levels').appendChild(button);
 
 });
 
 
-// ==========================================
-// 10. CREATE SPEED BUTTONS
-// ==========================================
+// =========================================
+// CREATE SPEED BUTTONS
+// =========================================
 
-speeds.forEach((name, i) => {
+speeds.forEach((name, index) => {
 
-    const b = document.createElement('button');
+    const button = document.createElement('button');
 
-    b.className = 'speed-card';
+    button.type = 'button';
 
-    b.style.setProperty(
+    button.className = 'speed-card';
+
+    button.style.setProperty(
 
         '--color',
 
-        ['#24785e', '#94651e', '#a63e50'][i]
+        ['#258263', '#b08028', '#b34d59'][index]
 
     );
 
-    b.innerHTML = `
+    button.innerHTML = `
 
-        <span aria-hidden="true">
+        <span class="speed-icon"
+              aria-hidden="true">
 
-            ${'●'.repeat(i + 1)}
+            ${'●'.repeat(index + 1)}
 
         </span>
 
@@ -821,70 +973,66 @@ speeds.forEach((name, i) => {
 
     `;
 
-    b.onclick = () => {
+    button.addEventListener('click', () => {
 
-        speed = i;
+        selectedSpeed = index;
 
-        start();
+        startGame();
 
-    };
+    });
 
-    $('speeds').append(b);
+    $('speeds').appendChild(button);
 
 });
 
 
-// ==========================================
-// 11. GET ACTIVE BALLOONS
-// ==========================================
+// =========================================
+// ACTIVE BALLOONS
+// =========================================
 
-function balloons() {
+function getBalloons() {
 
-    return [
+    return Array.from(
 
-        ...area.querySelectorAll(
-            '.balloon:not(.pop)'
-        )
+        area.querySelectorAll('.balloon:not(.pop)')
 
-    ];
+    );
 
 }
 
 
-// ==========================================
-// 12. RANDOMISE WORDS
-// ==========================================
+// =========================================
+// RANDOMISE WORDS
+// =========================================
 
-function shuffle() {
+function shuffleWords() {
 
-    pool = [...levels[level][2]];
+    wordPool = [...levels[selectedLevel].words];
 
-    for (let i = pool.length - 1; i > 0; i--) {
+    for (let i = wordPool.length - 1; i > 0; i--) {
 
-        const j = Math.floor(
+        const j = Math.floor(Math.random() * (i + 1));
 
-            Math.random() * (i + 1)
+        [wordPool[i], wordPool[j]] =
 
-        );
-
-        [pool[i], pool[j]] =
-
-            [pool[j], pool[i]];
+            [wordPool[j], wordPool[i]];
 
     }
 
 }
 
 
-// ==========================================
-// 13. STOP GAME
-// ==========================================
+// =========================================
+// STOP GAME
+// =========================================
 
-function stop() {
+function stopGame() {
 
-    active = false;
+    gameActive = false;
 
     clearInterval(timer);
+
+    timer = null;
 
     area.replaceChildren();
 
@@ -893,198 +1041,255 @@ function stop() {
 }
 
 
-// ==========================================
-// 14. RETURN TO LANDING PAGE
-// ==========================================
+// =========================================
+// RETURN TO LANDING PAGE
+// =========================================
 
-function home() {
+function goHome() {
 
-    stop();
+    stopGame();
 
     setLandscape(0);
 
-    show('landingPage');
+    showScreen('landingPage');
 
 }
 
 
-// ==========================================
-// 15. UPDATE SCORE AND LIVES
-// ==========================================
+// =========================================
+// UPDATE SCORE AND LIVES
+// =========================================
 
-function update() {
+function updateScore() {
 
-    $('score').textContent =
+    $('score').textContent = score;
 
-        `Score: ${score}`;
-
-    $('lives').textContent =
-
-        `Lives: ${lives}`;
+    $('lives').textContent = lives;
 
     $('progressBar').style.width =
 
-        Math.min(score, 100) + '%';
+        Math.min(score / targetScore * 100, 100) + '%';
 
 }
 
 
-// ==========================================
-// 16. START GAME
-// ==========================================
+// =========================================
+// START GAME
+// =========================================
 
-function start() {
+function startGame() {
 
-    stop();
+    stopGame();
 
     score = 0;
 
     lives = 3;
 
-    active = true;
+    gameActive = true;
 
-    setLandscape(level);
+    setLandscape(selectedLevel);
 
-    show('gameScreen');
+    showScreen('gameScreen');
 
     $('level').textContent =
 
-        levels[level][0] + ' | ' + speeds[speed];
+        levels[selectedLevel].name
 
-    input.placeholder = 'Type here';
+        + ' | '
 
-    update();
+        + speeds[selectedSpeed];
 
-    shuffle();
+    updateScore();
 
-    next = 0;
+    shuffleWords();
+
+    nextSpawn = 0;
 
     input.focus();
 
-    spawn();
+    spawnBalloon();
 
-    timer = setInterval(spawn, 500);
+    timer = setInterval(spawnBalloon, 500);
 
 }
 
 
-// ==========================================
-// 17. CREATE BALLOONS
-// ==========================================
+// =========================================
+// CREATE BALLOONS
+// =========================================
 
-function spawn() {
+function spawnBalloon() {
+
+    if (!gameActive) return;
+
+    if (Date.now() < nextSpawn) return;
 
     if (
 
-        !active
+        getBalloons().length
 
-        || Date.now() < next
-
-        || balloons().length >= speed + 2
+        >= maximumBalloons[selectedSpeed]
 
     ) return;
 
 
-    // Random words.
+    // Choose a random word.
 
-    if (!pool.length) {
+    if (!wordPool.length) {
 
-        shuffle();
+        shuffleWords();
 
     }
 
-    const others = balloons();
+    const others = getBalloons();
 
-    const i = pool.findIndex(w =>
+    const index = wordPool.findIndex(word =>
 
-        !others.some(b => b.textContent === w)
+        !others.some(b => b.textContent === word)
 
     );
 
-    if (i < 0) return;
+    if (index < 0) return;
 
-    const word = pool.splice(i, 1)[0];
+    const word = wordPool.splice(index, 1)[0];
 
 
-    // Random balloon colour.
+    // Create balloon.
 
-    const b = document.createElement('div');
+    const balloon = document.createElement('div');
 
-    b.className = 'balloon ' +
+    const colors = [
 
-        ['red', 'blue', 'green', 'yellow', 'purple'][
+        'red',
+        'blue',
+        'green',
+        'yellow',
+        'purple'
 
-            Math.floor(Math.random() * 5)
+    ];
 
-        ];
+    const color = colors[
+
+        Math.floor(Math.random() * colors.length)
+
+    ];
+
+    balloon.className = 'balloon ' + color;
+
+    balloon.textContent = word;
 
 
     // Golden bonus balloon.
 
-    if (Math.random() < .16) {
+    if (Math.random() < 0.16) {
 
-        b.classList.add('bonus');
+        balloon.classList.add('bonus');
 
     }
 
-    b.textContent = word;
 
+    // Set readable font size.
 
-    // Large readable letters.
-
-    b.style.fontSize =
+    balloon.style.fontSize =
 
         word.length <= 2
 
-            ? 'clamp(36px,5vw,76px)'
+            ? 'clamp(36px, 5vw, 76px)'
 
             : word.length >= 6
 
-                ? 'clamp(23px,2.8vw,40px)'
+                ? 'clamp(23px, 2.8vw, 40px)'
 
-                : 'clamp(28px,3.5vw,48px)';
-
-
-    // Balloon movement.
-
-    b.style.animationDuration =
-
-        durations[level][speed] + 's';
-
-    area.append(b);
+                : 'clamp(28px, 3.5vw, 48px)';
 
 
-    // Reduce balloon overlapping.
+    // Set balloon speed.
 
-    let best = 0;
+    balloon.style.animationDuration =
 
-    let dist = -1;
+        levels[selectedLevel].duration[selectedSpeed]
 
-    let max = Math.max(
+        + 's';
+
+    area.appendChild(balloon);
+
+    positionBalloon(balloon, others);
+
+    fitText(balloon);
+
+
+    // Balloon escapes.
+
+    balloon.addEventListener('animationend', event => {
+
+        if (
+
+            event.animationName === 'float'
+
+            && gameActive
+
+            && balloon.isConnected
+
+            && !balloon.classList.contains('pop')
+
+        ) {
+
+            balloon.remove();
+
+            lives = Math.max(0, lives - 1);
+
+            updateScore();
+
+            if (lives === 0) {
+
+                finishGame(false);
+
+            }
+
+        }
+
+    });
+
+    nextSpawn = Date.now() + intervals[selectedSpeed];
+
+}
+
+
+// =========================================
+// BALLOON POSITIONING
+// =========================================
+
+function positionBalloon(balloon, others) {
+
+    const maxLeft = Math.max(
 
         0,
 
-        area.clientWidth - b.offsetWidth - 8
+        area.clientWidth - balloon.offsetWidth - 8
 
     );
 
-    for (let j = 0; j < 30; j++) {
+    let best = Math.random() * maxLeft;
 
-        const x = Math.random() * max;
+    let bestDistance = -1;
 
-        const d = others.length
+    for (let i = 0; i < 30; i++) {
+
+        const candidate = Math.random() * maxLeft;
+
+        const distance = others.length
 
             ? Math.min(
 
-                ...others.map(o =>
+                ...others.map(other =>
 
                     Math.abs(
 
-                        x + b.offsetWidth / 2
+                        candidate + balloon.offsetWidth / 2
 
-                        - o.offsetLeft
+                        - other.offsetLeft
 
-                        - o.offsetWidth / 2
+                        - other.offsetWidth / 2
 
                     )
 
@@ -1094,114 +1299,124 @@ function spawn() {
 
             : Infinity;
 
-        if (d > dist) {
+        if (distance > bestDistance) {
 
-            best = x;
+            best = candidate;
 
-            dist = d;
+            bestDistance = distance;
 
         }
 
     }
 
-    b.style.left = best + 'px';
-
-
-    // Lose a life if a balloon escapes.
-
-    b.addEventListener('animationend', e => {
-
-        if (
-
-            e.animationName === 'float'
-
-            && active
-
-            && b.isConnected
-
-            && !b.classList.contains('pop')
-
-        ) {
-
-            b.remove();
-
-            lives--;
-
-            update();
-
-            if (!lives) {
-
-                finish(false);
-
-            }
-
-        }
-
-    });
-
-    next = Date.now() + intervals[speed];
+    balloon.style.left = best + 'px';
 
 }
 
 
-// ==========================================
-// 18. CHECK TYPED ANSWERS
-// ==========================================
+// =========================================
+// FIT WORD INSIDE BALLOON
+// =========================================
 
-function check(force = false) {
+function fitText(balloon) {
 
-    if (!active) return;
+    const canvas = document.createElement('canvas');
 
-    const word = input.value.trim();
+    const context = canvas.getContext('2d');
 
-    if (!word) return;
+    if (!context) return;
 
-    const bs = balloons();
+    const style = getComputedStyle(balloon);
+
+    let size = parseFloat(style.fontSize);
+
+    const width = balloon.clientWidth * 0.8;
+
+    context.font = `900 ${size}px Arial`;
+
+    while (
+
+        context.measureText(balloon.textContent).width > width
+
+        && size > 16
+
+    ) {
+
+        size--;
+
+        context.font = `900 ${size}px Arial`;
+
+    }
+
+    balloon.style.fontSize = size + 'px';
+
+}
 
 
-    // Allow students to type 10
-    // when 1 is also visible.
+// =========================================
+// CHECK ANSWER
+// =========================================
+
+function checkAnswer(force = false) {
+
+    if (!gameActive) return;
+
+    const typed = input.value.trim();
+
+    if (!typed) return;
+
+    const balloons = getBalloons();
+
+
+    // Allow typing 10 when 1 is also visible.
 
     if (
 
         !force
 
-        && bs.some(b =>
+        && balloons.some(balloon =>
 
-            b.textContent.startsWith(word)
+            balloon.textContent.startsWith(typed)
 
-            && b.textContent.length > word.length
+            && balloon.textContent.length > typed.length
 
         )
 
     ) return;
 
 
-    // Exact case-sensitive matching.
+    // Exact matching.
 
-    const b = bs.find(
+    const matching = balloons.find(
 
-        b => b.textContent === word
+        balloon => balloon.textContent === typed
 
     );
 
-    if (b) {
+    if (matching) {
 
         input.value = '';
 
-        pop(b);
+        popBalloon(matching);
 
-    } else if (
+        return;
+
+    }
+
+
+    // Clear incorrect single letters.
+
+    if (
 
         force
 
         || (
 
-            level < 3
+            selectedLevel < 3
 
-            && !bs.some(b =>
+            && !balloons.some(balloon =>
 
-                b.textContent.startsWith(word)
+                balloon.textContent.startsWith(typed)
 
             )
 
@@ -1216,128 +1431,131 @@ function check(force = false) {
 }
 
 
-// ==========================================
-// 19. POP BALLOON
-// ==========================================
+// =========================================
+// POP BALLOON
+// =========================================
 
-function pop(b) {
+function popBalloon(balloon) {
 
-    const bonus = b.classList.contains('bonus');
+    if (!gameActive) return;
 
-    const r = b.getBoundingClientRect();
+    const bonus = balloon.classList.contains('bonus');
 
-    const a = area.getBoundingClientRect();
+    const rect = balloon.getBoundingClientRect();
 
-    const x = r.left - a.left + r.width / 2;
+    const areaRect = area.getBoundingClientRect();
 
-    const y = r.top - a.top + r.height / 2;
+    const x = rect.left - areaRect.left + rect.width / 2;
 
-
-    // Freeze balloon before popping.
-
-    b.style.bottom =
-
-        getComputedStyle(b).bottom;
-
-    b.classList.add('pop');
-
-    setTimeout(() => b.remove(), 300);
+    const y = rect.top - areaRect.top + rect.height / 2;
 
 
-    // Colourful popping particles.
+    // Freeze the balloon before popping.
+
+    balloon.style.bottom = getComputedStyle(balloon).bottom;
+
+    balloon.classList.add('pop');
+
+    setTimeout(() => balloon.remove(), 300);
+
+
+    // Popping particles.
+
+    const particleColors = [
+
+        '#ffffff',
+        '#ffda70',
+        '#79e8be',
+        '#ffa3cf',
+        '#9ccaff'
+
+    ];
 
     for (let i = 0; i < 24; i++) {
 
-        const p = document.createElement('i');
+        const particle = document.createElement('i');
 
-        p.className = 'particle';
+        particle.className = 'particle';
 
-        p.style.cssText = `
+        particle.style.left = x + 'px';
 
-            left:${x}px;
+        particle.style.top = y + 'px';
 
-            top:${y}px;
+        particle.style.background =
 
-            background:${
+            particleColors[i % particleColors.length];
 
-                ['#fff', '#ffd76a', '#72eac1', '#fca5d1'][i % 4]
+        const angle = Math.random() * Math.PI * 2;
 
-            }
+        const distance = 70 + Math.random() * 130;
 
-        `;
-
-        p.style.setProperty(
+        particle.style.setProperty(
 
             '--dx',
 
-            Math.cos(i) * 140 + 'px'
+            Math.cos(angle) * distance + 'px'
 
         );
 
-        p.style.setProperty(
+        particle.style.setProperty(
 
             '--dy',
 
-            Math.sin(i) * 140 + 'px'
+            Math.sin(angle) * distance + 'px'
 
         );
 
-        area.append(p);
+        area.appendChild(particle);
 
-        setTimeout(() => p.remove(), 750);
+        setTimeout(() => particle.remove(), 750);
 
     }
 
 
     // Floating score.
 
-    const p = document.createElement('span');
+    const points = document.createElement('span');
 
-    p.className = 'points';
+    points.className = 'points';
 
-    p.textContent = bonus ? '+5' : '+1';
+    points.textContent = bonus ? '+5' : '+1';
 
-    p.style.cssText = `
+    points.style.left = x + 'px';
 
-        left:${x}px;
+    points.style.top = y + 'px';
 
-        top:${y}px;
+    area.appendChild(points);
 
-    `;
-
-    area.append(p);
-
-    setTimeout(() => p.remove(), 1100);
+    setTimeout(() => points.remove(), 1100);
 
 
-    // Update points.
+    // Update score.
 
     score += bonus ? 5 : 1;
 
-    sound(bonus);
+    playSound(bonus);
 
-    update();
+    updateScore();
 
 
-    // Win at 100 points.
+    // Winning condition.
 
-    if (score >= 100) {
+    if (score >= targetScore) {
 
-        finish(true);
+        finishGame(true);
 
         return;
 
     }
 
 
-    // Bring the next balloon sooner
-    // when all balloons are popped.
+    // Bring the next balloon sooner.
 
-    if (!balloons().length) {
+    if (!getBalloons().length) {
 
-        next = Math.min(
+        nextSpawn = Math.min(
 
-            next,
+            nextSpawn,
 
             Date.now() + 1500
 
@@ -1350,127 +1568,132 @@ function pop(b) {
 }
 
 
-// ==========================================
-// 20. GAME OVER AND WINNING SCREEN
-// ==========================================
+// =========================================
+// GAME OVER
+// =========================================
 
-function finish(win) {
+function finishGame(win) {
 
-    stop();
+    stopGame();
 
     $('endTitle').textContent =
 
-        win
-
-            ? 'Excellent! You win!'
-
-            : 'Well done!';
+        win ? 'Excellent! You win!' : 'Well done!';
 
     $('finalScore').textContent =
 
         'Your score: ' + score;
 
-    show('gameOverScreen');
-
-
-    // Winning confetti.
+    showScreen('gameOverScreen');
 
     if (win) {
 
-        for (let i = 0; i < 90; i++) {
-
-            const p = document.createElement('i');
-
-            p.className = 'confetti';
-
-            p.style.cssText = `
-
-                left:${Math.random() * 100}vw;
-
-                background:${
-
-                    ['#ffd76a', '#72eac1', '#fca5d1', '#93c5fd'][i % 4]
-
-                };
-
-                animation-delay:${Math.random()}s;
-
-            `;
-
-            document.body.append(p);
-
-            setTimeout(() => p.remove(), 5200);
-
-        }
+        celebrate();
 
     }
 
 }
 
 
-// ==========================================
-// 21. KEYBOARD EVENTS
-// ==========================================
+// =========================================
+// WINNING CONFETTI
+// =========================================
 
-input.addEventListener('input', e => {
+function celebrate() {
 
-    if (!e.isComposing) {
+    const colors = [
 
-        check();
+        '#ffd76a',
+        '#72eac1',
+        '#fca5d1',
+        '#93c5fd'
+
+    ];
+
+    for (let i = 0; i < 100; i++) {
+
+        const piece = document.createElement('i');
+
+        piece.className = 'confetti';
+
+        piece.style.left = Math.random() * 100 + 'vw';
+
+        piece.style.background = colors[i % colors.length];
+
+        piece.style.animationDelay = Math.random() + 's';
+
+        document.body.appendChild(piece);
+
+        setTimeout(() => piece.remove(), 5200);
+
+    }
+
+}
+
+
+// =========================================
+// KEYBOARD EVENTS
+// =========================================
+
+input.addEventListener('input', event => {
+
+    if (!event.isComposing) {
+
+        checkAnswer();
 
     }
 
 });
 
-input.addEventListener(
+input.addEventListener('compositionend', () => {
 
-    'compositionend',
+    checkAnswer();
 
-    () => check()
+});
 
-);
-
-input.addEventListener('keydown', e => {
+input.addEventListener('keydown', event => {
 
     if (
 
-        e.key === 'Enter'
+        event.key === 'Enter'
 
-        && !e.isComposing
+        && !event.isComposing
 
     ) {
 
-        e.preventDefault();
+        event.preventDefault();
 
-        check(true);
+        checkAnswer(true);
 
     }
 
 });
 
 
-// ==========================================
-// 22. NAVIGATION BUTTONS
-// ==========================================
+// =========================================
+// NAVIGATION BUTTONS
+// =========================================
 
-$('back').onclick = home;
+$('back').addEventListener('click', goHome);
 
-$('change').onclick = home;
+$('change').addEventListener('click', goHome);
 
-$('home').onclick = home;
+$('home').addEventListener('click', goHome);
 
-$('restartBtn').onclick = start;
+$('restartBtn').addEventListener('click', startGame);
 
 
-// ==========================================
-// 23. FULL SCREEN MODE
-// ==========================================
+// =========================================
+// FULL SCREEN
+// =========================================
 
-$('full').hidden =
+if (!document.documentElement.requestFullscreen) {
 
-    !document.documentElement.requestFullscreen;
+    $('full').hidden = true;
 
-$('full').onclick = async () => {
+}
+
+$('full').addEventListener('click', async () => {
 
     try {
 
@@ -1480,75 +1703,71 @@ $('full').onclick = async () => {
 
         } else {
 
-            await document.documentElement
-
-                .requestFullscreen();
+            await document.documentElement.requestFullscreen();
 
         }
 
-    } catch (e) {
+    } catch (error) {
 
-        // Full screen unavailable.
+        console.warn('Full screen unavailable.');
 
     }
 
     input.focus();
 
-};
+});
 
-document.addEventListener(
+document.addEventListener('fullscreenchange', () => {
 
-    'fullscreenchange',
+    $('full').textContent =
 
-    () => {
+        document.fullscreenElement
 
-        $('full').textContent =
+            ? 'Exit full screen'
 
-            document.fullscreenElement
+            : 'Full screen';
 
-                ? 'Exit full screen'
-
-                : 'Full screen';
-
-    }
-
-);
+});
 
 
-// ==========================================
-// 24. RESPONSIVE BALLOON POSITIONING
-// ==========================================
+// =========================================
+// RESPONSIVE POSITIONING
+// =========================================
 
 window.addEventListener('resize', () => {
 
-    balloons().forEach(b => {
+    getBalloons().forEach(balloon => {
 
-        b.style.left = Math.min(
+        const maxLeft = Math.max(
 
-            parseFloat(b.style.left) || 0,
+            0,
 
-            Math.max(
+            area.clientWidth - balloon.offsetWidth
 
-                0,
+        );
 
-                area.clientWidth - b.offsetWidth
+        balloon.style.left = Math.min(
 
-            )
+            parseFloat(balloon.style.left) || 0,
+
+            maxLeft
 
         ) + 'px';
+
+        fitText(balloon);
 
     });
 
 });
 
 
-// ==========================================
-// 25. INITIALISE GAME
-// ==========================================
+// =========================================
+// INITIALISE GAME
+// =========================================
 
-home();
+goHome();
 
 
-// ==========================================
+// =========================================
 // END OF BALLOON POP
-// ==========================================
+// =========================================
