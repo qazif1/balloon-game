@@ -1,4 +1,5 @@
 
+
 'use strict';
 
 // ==========================================
@@ -22,35 +23,35 @@ const levels = [
         name: 'Small Letters',
         example: 'a b c',
         words: lower,
-        duration: [40, 30, 20]
+        duration: [40, 30, 10]
     },
 
     {
         name: 'Capital Letters',
         example: 'A B C',
         words: upper,
-        duration: [40, 30, 20]
+        duration: [40, 30, 10]
     },
 
     {
         name: 'Mixed Letters',
         example: 'a B c',
         words: [...lower, ...upper],
-        duration: [40, 30, 20]
+        duration: [40, 30, 10]
     },
 
     {
         name: 'Numbers',
         example: '1 2 3',
         words: numbers,
-        duration: [40, 30, 20]
+        duration: [40, 30, 10]
     },
 
     {
         name: 'Letters and Numbers',
         example: 'A 5 b',
         words: [...lower, ...upper, ...numbers],
-        duration: [45, 35, 25]
+        duration: [45, 35, 12]
     },
 
     {
@@ -67,7 +68,7 @@ const levels = [
             'write', 'cook'
         ],
 
-        duration: [60, 45, 30]
+        duration: [60, 45, 18]
     }
 
 ];
@@ -79,11 +80,13 @@ const levels = [
 
 const speeds = ['Easy', 'Medium', 'Hard'];
 
-const intervals = [12000, 8000, 5000];
+const intervals = [12000, 8000, 2500];
 
 const maximumBalloons = [2, 3, 4];
 
 const targetScore = 100;
+
+
 
 
 // ==========================================
