@@ -1173,3 +1173,11 @@ footer {
     }
 
 }
+
+#typeInput {
+    text-transform: none !important;
+}
+
+#gameArea .balloon {
+    text-transform: none !important;
+}
