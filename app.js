@@ -1,5 +1,4 @@
 
-
 'use strict';
 
 // ==========================================
@@ -9,7 +8,6 @@
 const $ = id => document.getElementById(id);
 
 const lower = [...'abcdefghijklmnopqrstuvwxyz'];
-
 const upper = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 
 const numbers = Array.from(
@@ -23,35 +21,35 @@ const levels = [
         name: 'Small Letters',
         example: 'a b c',
         words: lower,
-        duration: [40, 30, 10]
+        duration: [40, 30, 5]
     },
 
     {
         name: 'Capital Letters',
         example: 'A B C',
         words: upper,
-        duration: [40, 30, 10]
+        duration: [40, 30, 5]
     },
 
     {
         name: 'Mixed Letters',
         example: 'a B c',
         words: [...lower, ...upper],
-        duration: [40, 30, 10]
+        duration: [40, 30, 5]
     },
 
     {
         name: 'Numbers',
         example: '1 2 3',
         words: numbers,
-        duration: [40, 30, 10]
+        duration: [40, 30, 5]
     },
 
     {
         name: 'Letters and Numbers',
         example: 'A 5 b',
         words: [...lower, ...upper, ...numbers],
-        duration: [45, 35, 12]
+        duration: [45, 35, 7]
     },
 
     {
@@ -68,7 +66,7 @@ const levels = [
             'write', 'cook'
         ],
 
-        duration: [60, 45, 18]
+        duration: [60, 45, 10]
     }
 
 ];
@@ -80,17 +78,76 @@ const levels = [
 
 const speeds = ['Easy', 'Medium', 'Hard'];
 
-const intervals = [12000, 8000, 2500];
+const intervals = [12000, 8000, 1500];
 
 const maximumBalloons = [2, 3, 4];
 
 const targetScore = 100;
 
 
+// ==========================================
+// 3. STATIC BACKGROUND AND MOVEMENT FIX
+// ==========================================
+
+const gameStyles = document.createElement('style');
+
+gameStyles.textContent = `
+
+    /* Stop all background animations */
+
+    #landscape,
+    #landscape svg,
+    #landscape svg *,
+    .card-art svg,
+    .card-art svg * {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    /* Keep playable balloons moving */
+
+    #gameArea .balloon:not(.pop) {
+        animation-timing-function: linear;
+        cursor: pointer;
+    }
+
+    /* Smooth movement from bottom to top */
+
+    @keyframes float {
+
+        0% {
+            bottom: 0;
+            transform: rotate(-2deg);
+            opacity: 1;
+        }
+
+        25% {
+            transform: rotate(2deg);
+        }
+
+        50% {
+            transform: rotate(-2deg);
+        }
+
+        75% {
+            transform: rotate(2deg);
+        }
+
+        100% {
+            bottom: 100%;
+            transform: rotate(0deg);
+            opacity: 1;
+        }
+
+    }
+
+`;
+
+document.head.appendChild(gameStyles);
 
 
 // ==========================================
-// 3. LANDSCAPE COLOURS
+// 4. LANDSCAPE COLOURS
 // ==========================================
 
 const palettes = [
@@ -123,13 +180,14 @@ const repeat = (n, fn) =>
 
 
 // ==========================================
-// 4. SVG LANDSCAPE ENGINE
+// 5. SVG LANDSCAPE ENGINE
 // ==========================================
 
 function landscape(k, id) {
 
     const [top, bottom, far, near, ground] =
         palettes[k];
+
 
     // CLOUDS
 
@@ -204,7 +262,8 @@ function landscape(k, id) {
             <ellipse rx="155" ry="28"
                      fill="#4b976b"/>
 
-            <ellipse cy="-9" rx="140" ry="17"
+            <ellipse cy="-9"
+                     rx="140" ry="17"
                      fill="#a8d88d"/>
 
             <path d="
@@ -213,8 +272,7 @@ function landscape(k, id) {
                 T35 240
             " fill="none"
                stroke="#d2fbff"
-               stroke-width="14"
-               class="shimmer"/>
+               stroke-width="14"/>
 
             ${tree(-65, -15, .5, '#28674f')}
 
@@ -243,40 +301,6 @@ function landscape(k, id) {
 
     `;
 
-
-    // DECORATIVE HOT-AIR BALLOONS
-
-    const hotAir = (x, y, s, c) => `
-
-        <g transform="translate(${x} ${y}) scale(${s})">
-
-            <ellipse rx="43" ry="52"
-                     fill="${c}"/>
-
-            <ellipse rx="17" ry="52"
-                     fill="white"
-                     opacity=".24"/>
-
-            <ellipse cx="-15" cy="-24"
-                     rx="12" ry="18"
-                     fill="white"
-                     opacity=".28"/>
-
-            <path d="
-                M-15 45 L-9 70
-                M15 45 L9 70
-            " fill="none"
-               stroke="#79583e"
-               stroke-width="3"/>
-
-            <rect x="-14" y="69"
-                  width="28" height="17"
-                  rx="4" fill="#a77c4d"/>
-
-        </g>
-
-    `;
-
     let art = '';
 
 
@@ -293,7 +317,7 @@ function landscape(k, id) {
                     fill="#fff4c5"
                     opacity=".9"/>
 
-            <g class="slow-drift" opacity=".7">
+            <g opacity=".7">
 
                 ${cloud(170, 160, 1.4)}
 
@@ -331,7 +355,7 @@ function landscape(k, id) {
 
             </g>
 
-            <g class="drift">
+            <g>
 
                 ${island(40, 690, 1.65)}
 
@@ -339,8 +363,7 @@ function landscape(k, id) {
 
             </g>
 
-
-            <g opacity=".6" class="slow-drift">
+            <g opacity=".6">
 
                 ${cloud(350, 850, 2)}
 
@@ -364,7 +387,7 @@ function landscape(k, id) {
             <circle cx="1280" cy="140"
                     r="85" fill="#fff2c2"/>
 
-            <g class="slow-drift" opacity=".7">
+            <g opacity=".7">
 
                 ${cloud(220, 150, 1.3)}
 
@@ -405,9 +428,7 @@ function landscape(k, id) {
                      rx="600" ry="105"
                      fill="#8bc9d7"/>
 
-            <g stroke="#d7f4f5"
-               opacity=".5"
-               class="shimmer">
+            <g stroke="#d7f4f5" opacity=".5">
 
                 ${repeat(12, i => `
 
@@ -445,9 +466,7 @@ function landscape(k, id) {
 
         art = `
 
-            <g fill="#e2ffff"
-               opacity=".15"
-               class="shimmer">
+            <g fill="#e2ffff" opacity=".15">
 
                 ${repeat(6, i => `
 
@@ -462,7 +481,7 @@ function landscape(k, id) {
 
             </g>
 
-            <g class="drift">
+            <g>
 
                 ${fish(240, 250, 1.4, '#c1efef')}
 
@@ -499,8 +518,7 @@ function landscape(k, id) {
 
             `)}
 
-            <g class="shimmer"
-               fill="none"
+            <g fill="none"
                stroke="#c9ffff"
                stroke-width="2"
                opacity=".6">
@@ -592,9 +610,7 @@ function landscape(k, id) {
 
             `).join('')}
 
-            <g fill="#fff3cd"
-               opacity=".45"
-               class="slow-drift">
+            <g fill="#fff3cd" opacity=".45">
 
                 ${repeat(25, i => `
 
@@ -621,7 +637,7 @@ function landscape(k, id) {
 
         art = `
 
-            <g class="shimmer">
+            <g>
 
                 ${repeat(180, i => `
 
@@ -643,7 +659,7 @@ function landscape(k, id) {
                      opacity=".15"
                      transform="rotate(-25 750 350)"/>
 
-            <g class="slow-drift">
+            <g>
 
                 <circle cx="1250" cy="240"
                         r="125"
@@ -734,8 +750,7 @@ function landscape(k, id) {
                 Q1040 650 1100 790
                 H1180
                 Q1130 650 1160 500Z
-            " fill="#cef8f0"
-               class="shimmer"/>
+            " fill="#cef8f0"/>
 
             <ellipse cx="1140" cy="810"
                      rx="290" ry="60"
@@ -747,7 +762,7 @@ function landscape(k, id) {
 
             ${tree(1480, 850, 3, ground)}
 
-            <g class="shimmer" fill="#fff7ac">
+            <g fill="#fff7ac">
 
                 ${repeat(45, i => `
 
@@ -806,7 +821,7 @@ function landscape(k, id) {
 
 
 // ==========================================
-// 5. DISPLAY LANDSCAPE
+// 6. DISPLAY LANDSCAPE
 // ==========================================
 
 function setLandscape(index) {
@@ -818,7 +833,7 @@ function setLandscape(index) {
 
 
 // ==========================================
-// 6. SCREEN MANAGEMENT
+// 7. SCREEN MANAGEMENT
 // ==========================================
 
 const screens = [
@@ -842,7 +857,7 @@ function showScreen(id) {
 
 
 // ==========================================
-// 7. GAME VARIABLES
+// 8. GAME VARIABLES
 // ==========================================
 
 let selectedLevel = 0;
@@ -869,10 +884,8 @@ const input = $('typeInput');
 
 
 // ==========================================
-// 8. POPPING SOUND
+// 9. POPPING SOUND
 // ==========================================
-
-// Both balloons use the existing pop.mp3 file.
 
 const popSound = new Audio('./pop.mp3');
 
@@ -902,7 +915,7 @@ function playSound(bonus) {
 
 
 // ==========================================
-// 9. AUSTRALIAN ENGLISH PRONUNCIATION
+// 10. AUSTRALIAN ENGLISH PRONUNCIATION
 // ==========================================
 
 const speechSupported =
@@ -915,8 +928,6 @@ let englishVoice = null;
 
 let currentSpeech = null;
 
-
-// Choose the best available English voice.
 
 function loadVoices() {
 
@@ -948,6 +959,7 @@ function loadVoices() {
 
 }
 
+
 if (speechSupported) {
 
     loadVoices();
@@ -963,7 +975,7 @@ if (speechSupported) {
 }
 
 
-// Explicit letter names for clearer pronunciation.
+// LETTER NAMES
 
 const letterNames = {
 
@@ -997,7 +1009,7 @@ const letterNames = {
 };
 
 
-// Number pronunciation.
+// NUMBER NAMES
 
 const numberNames = {
 
@@ -1014,8 +1026,6 @@ const numberNames = {
 
 };
 
-
-// Convert letters and numbers into spoken text.
 
 function getPronunciation(word) {
 
@@ -1035,8 +1045,6 @@ function getPronunciation(word) {
 
     }
 
-    // Use the verb pronunciation of read and close.
-
     if (lowercase === 'read') return 'reed';
 
     if (lowercase === 'close') return 'cloze';
@@ -1045,8 +1053,6 @@ function getPronunciation(word) {
 
 }
 
-
-// Speak a letter, number or action word.
 
 function speakWord(word) {
 
@@ -1097,8 +1103,6 @@ function speakWord(word) {
 }
 
 
-// Stop pronunciation when leaving the game.
-
 function stopSpeaking() {
 
     if (speechSupported) {
@@ -1113,11 +1117,8 @@ function stopSpeaking() {
 
 
 // ==========================================
-// 10. SOUND ON/OFF BUTTON
+// 11. VOICE ON/OFF BUTTON
 // ==========================================
-
-// Created automatically.
-// No HTML changes required.
 
 const soundButton = document.createElement('button');
 
@@ -1140,6 +1141,7 @@ if (gameHeader) {
     gameHeader.appendChild(soundButton);
 
 }
+
 
 soundButton.addEventListener('click', () => {
 
@@ -1181,7 +1183,7 @@ soundButton.addEventListener('click', () => {
 
 
 // ==========================================
-// 11. CREATE LANDING PAGE CARDS
+// 12. LANDING PAGE CARDS
 // ==========================================
 
 levels.forEach((level, index) => {
@@ -1235,7 +1237,7 @@ levels.forEach((level, index) => {
 
 
 // ==========================================
-// 12. ILLUSTRATED SPEED SELECTION
+// 13. ILLUSTRATED SPEED SELECTION
 // ==========================================
 
 speeds.forEach((name, index) => {
@@ -1405,7 +1407,7 @@ speeds.forEach((name, index) => {
 
 
 // ==========================================
-// 13. ACTIVE BALLOONS
+// 14. ACTIVE BALLOONS
 // ==========================================
 
 function getBalloons() {
@@ -1420,7 +1422,7 @@ function getBalloons() {
 
 
 // ==========================================
-// 14. RANDOMISE WORDS
+// 15. RANDOMISE WORDS
 // ==========================================
 
 function shuffleWords() {
@@ -1445,7 +1447,7 @@ function shuffleWords() {
 
 
 // ==========================================
-// 15. STOP GAME
+// 16. STOP GAME
 // ==========================================
 
 function stopGame() {
@@ -1466,7 +1468,7 @@ function stopGame() {
 
 
 // ==========================================
-// 16. RETURN TO LANDING PAGE
+// 17. RETURN TO LANDING PAGE
 // ==========================================
 
 function goHome() {
@@ -1481,7 +1483,7 @@ function goHome() {
 
 
 // ==========================================
-// 17. UPDATE SCORE AND LIVES
+// 18. UPDATE SCORE AND LIVES
 // ==========================================
 
 function updateScore() {
@@ -1504,7 +1506,7 @@ function updateScore() {
 
 
 // ==========================================
-// 18. START GAME
+// 19. START GAME
 // ==========================================
 
 function startGame() {
@@ -1545,7 +1547,7 @@ function startGame() {
 
 
 // ==========================================
-// 19. CREATE BALLOONS
+// 20. CREATE BALLOONS
 // ==========================================
 
 function spawnBalloon() {
@@ -1637,13 +1639,15 @@ function spawnBalloon() {
                 : 'clamp(28px, 3.5vw, 48px)';
 
 
-    // Balloon speed.
+    // Apply the selected speed.
 
-    balloon.style.animationDuration =
+    const duration =
 
-        levels[selectedLevel].duration[selectedSpeed]
+        levels[selectedLevel].duration[selectedSpeed];
 
-        + 's';
+    balloon.style.animationDuration = duration + 's';
+
+    balloon.style.animationTimingFunction = 'linear';
 
     area.appendChild(balloon);
 
@@ -1652,12 +1656,12 @@ function spawnBalloon() {
     fitText(balloon);
 
 
-    // NEW: Automatically pronounce the balloon.
+    // Automatically pronounce the letter or word.
 
     speakWord(word);
 
 
-    // NEW: Click a balloon to hear it again.
+    // Click balloon to repeat pronunciation.
 
     balloon.addEventListener('click', () => {
 
@@ -1678,7 +1682,7 @@ function spawnBalloon() {
     });
 
 
-    // Prevent clicking from losing typing focus.
+    // Keep typing focus.
 
     balloon.addEventListener('mousedown', event => {
 
@@ -1725,7 +1729,7 @@ function spawnBalloon() {
 
 
 // ==========================================
-// 20. BALLOON POSITIONING
+// 21. BALLOON POSITIONING
 // ==========================================
 
 function positionBalloon(balloon, others) {
@@ -1784,7 +1788,7 @@ function positionBalloon(balloon, others) {
 
 
 // ==========================================
-// 21. FIT TEXT INSIDE BALLOONS
+// 22. FIT TEXT INSIDE BALLOONS
 // ==========================================
 
 function fitText(balloon) {
@@ -1823,7 +1827,7 @@ function fitText(balloon) {
 
 
 // ==========================================
-// 22. CHECK TYPED ANSWERS
+// 23. CHECK TYPED ANSWERS
 // ==========================================
 
 function checkAnswer(force = false) {
@@ -1888,7 +1892,7 @@ function checkAnswer(force = false) {
 
 
 // ==========================================
-// 23. POP BALLOON
+// 24. POP BALLOON
 // ==========================================
 
 function popBalloon(balloon) {
@@ -2009,11 +2013,17 @@ function popBalloon(balloon) {
 
     if (!getBalloons().length) {
 
+        const delay = selectedSpeed === 2
+
+            ? 500
+
+            : 1500;
+
         nextSpawn = Math.min(
 
             nextSpawn,
 
-            Date.now() + 1500
+            Date.now() + delay
 
         );
 
@@ -2025,7 +2035,7 @@ function popBalloon(balloon) {
 
 
 // ==========================================
-// 24. GAME OVER
+// 25. GAME OVER
 // ==========================================
 
 function finishGame(win) {
@@ -2052,7 +2062,7 @@ function finishGame(win) {
 
 
 // ==========================================
-// 25. WINNING CONFETTI
+// 26. WINNING CONFETTI
 // ==========================================
 
 function celebrate() {
@@ -2088,7 +2098,7 @@ function celebrate() {
 
 
 // ==========================================
-// 26. KEYBOARD EVENTS
+// 27. KEYBOARD EVENTS
 // ==========================================
 
 input.addEventListener('input', event => {
@@ -2127,7 +2137,7 @@ input.addEventListener('keydown', event => {
 
 
 // ==========================================
-// 27. NAVIGATION BUTTONS
+// 28. NAVIGATION BUTTONS
 // ==========================================
 
 $('back').addEventListener('click', goHome);
@@ -2140,7 +2150,7 @@ $('restartBtn').addEventListener('click', startGame);
 
 
 // ==========================================
-// 28. FULL SCREEN
+// 29. FULL SCREEN
 // ==========================================
 
 if (!document.documentElement.requestFullscreen) {
@@ -2187,7 +2197,7 @@ document.addEventListener('fullscreenchange', () => {
 
 
 // ==========================================
-// 29. RESPONSIVE BALLOON POSITIONING
+// 30. RESPONSIVE BALLOON POSITIONING
 // ==========================================
 
 window.addEventListener('resize', () => {
@@ -2218,7 +2228,7 @@ window.addEventListener('resize', () => {
 
 
 // ==========================================
-// 30. INITIALISE GAME
+// 31. INITIALISE GAME
 // ==========================================
 
 goHome();
