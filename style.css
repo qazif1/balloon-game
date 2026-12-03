@@ -1117,3 +1117,59 @@ footer {
 .balloon {
     cursor: pointer;
 }
+
+/* ==========================================
+   STATIC BACKGROUNDS
+   ========================================== */
+
+#landscape,
+#landscape *,
+.card-art,
+.card-art * {
+    animation: none !important;
+    transition: none !important;
+}
+
+
+/* ==========================================
+   SMOOTH BALLOON MOVEMENT
+   ========================================== */
+
+#gameArea .balloon:not(.pop) {
+    animation-timing-function: linear !important;
+    animation-iteration-count: 1;
+    cursor: pointer;
+}
+
+
+/* ==========================================
+   BALLOON FLIGHT
+   ========================================== */
+
+@keyframes float {
+
+    0% {
+        bottom: 0;
+        transform: rotate(-2deg);
+        opacity: 1;
+    }
+
+    25% {
+        transform: rotate(2deg);
+    }
+
+    50% {
+        transform: rotate(-2deg);
+    }
+
+    75% {
+        transform: rotate(2deg);
+    }
+
+    100% {
+        bottom: 100%;
+        transform: rotate(0deg);
+        opacity: 1;
+    }
+
+}
