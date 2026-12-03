@@ -1181,3 +1181,10 @@ footer {
 #gameArea .balloon {
     text-transform: none !important;
 }
+#gameArea .balloon {
+    font-family: Arial, sans-serif !important;
+    font-weight: 700 !important;
+    font-variant: normal !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+}
