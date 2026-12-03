@@ -1,49 +1,69 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
+    <meta name="theme-color" content="#319bd5">
+
     <title>Balloon Pop | Learn English</title>
 
-    <link rel="stylesheet" href="./style.css?v=5">
+    <link rel="stylesheet" href="style.css?v=7">
 
-    <script src="./app.js?v=5" defer></script>
+    <script src="app.js?v=7" defer></script>
+
 </head>
 
 <body>
 
+    <!-- ==========================================
+         LANDSCAPE BACKGROUND
+         ========================================== -->
+
     <div id="landscape" aria-hidden="true"></div>
 
-    <!-- LANDING PAGE -->
+
+    <!-- ==========================================
+         LANDING PAGE
+         ========================================== -->
 
     <main id="landingPage" class="screen menu">
 
-        <header class="hero">
+        <div class="hero">
 
-            <div class="brand">LEARN ENGLISH</div>
+            <div class="brand">
+                LEARN ENGLISH
+            </div>
 
-            <h1>Balloon <span>Pop</span></h1>
+            <h1>Balloon Pop</h1>
 
             <p>Look. Type. Pop!</p>
 
-        </header>
+        </div>
 
         <h2>Choose a level</h2>
 
-        <div id="levels" class="level-grid"></div>
+        <div id="levels" class="level-grid">
+
+            <!-- Level cards created by JavaScript -->
+
+        </div>
 
         <footer>
-            Learn English · Practise typing · Have fun
+            Learn English. Have fun!
         </footer>
 
     </main>
 
 
-    <!-- SPEED SELECTION -->
+    <!-- ==========================================
+         SPEED SELECTION PAGE
+         ========================================== -->
 
     <section id="speedScreen"
              class="screen menu"
@@ -55,10 +75,18 @@
 
             <h2>Choose your speed</h2>
 
-            <div id="speeds" class="speed-grid"></div>
+            <div id="speeds" class="speed-grid">
 
-            <button id="back" class="nav-button">
+                <!-- Speed cards created by JavaScript -->
+
+            </div>
+
+            <button id="back"
+                    class="nav-button"
+                    type="button">
+
                 Back
+
             </button>
 
         </div>
@@ -66,35 +94,63 @@
     </section>
 
 
-    <!-- GAME SCREEN -->
+    <!-- ==========================================
+         GAME SCREEN
+         ========================================== -->
 
     <section id="gameScreen"
              class="screen"
              hidden>
 
+
+        <!-- GAME HEADER -->
+
         <header class="game-header">
 
             <div class="stat">
-                <small>SCORE</small>
+
+                <span>Score</span>
+
                 <strong id="score">0</strong>
+
             </div>
 
             <div class="stat">
-                <small>LIVES</small>
+
+                <span>Lives</span>
+
                 <strong id="lives">3</strong>
+
             </div>
 
-            <div id="level" class="current-level"></div>
+            <div class="current-level" id="level">
 
-            <button id="change" class="nav-button">
+                Small Letters
+
+            </div>
+
+            <button id="change"
+                    class="nav-button"
+                    type="button">
+
                 Change level
+
             </button>
 
-            <button id="full" class="nav-button">
+            <button id="full"
+                    class="nav-button"
+                    type="button">
+
                 Full screen
+
             </button>
+
+            <!-- Voice button created by JavaScript -->
 
         </header>
+
+
+        <!-- SCORE PROGRESS BAR -->
 
         <div class="progress-container">
 
@@ -102,24 +158,40 @@
 
         </div>
 
+
+        <!-- PLAYABLE BALLOONS -->
+
         <div id="gameArea"></div>
+
+
+        <!-- TYPING AREA -->
 
         <div class="typing-box">
 
             <label for="typeInput">
+
                 Type what you see
+
             </label>
 
-            <input id="typeInput"
-                   type="text"
-                   placeholder="Type here"
-                   autocomplete="off"
-                   autocapitalize="off"
-                   autocorrect="off"
-                   spellcheck="false">
+            <input
+                id="typeInput"
+                name="balloonAnswer"
+                type="text"
+                inputmode="text"
+                autocomplete="off"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false"
+                enterkeyhint="done"
+                placeholder="Type here..."
+                style="text-transform: none !important;"
+            >
 
             <small>
+
                 Match capital and small letters.
+
             </small>
 
         </div>
@@ -127,7 +199,9 @@
     </section>
 
 
-    <!-- RESULTS SCREEN -->
+    <!-- ==========================================
+         GAME OVER SCREEN
+         ========================================== -->
 
     <section id="gameOverScreen"
              class="screen menu"
@@ -135,29 +209,61 @@
 
         <div class="result-panel">
 
-            <div class="result-star">★</div>
+            <div class="result-star"
+                 aria-hidden="true">
 
-            <h1 id="endTitle">Well done!</h1>
+                ★
 
-            <p id="finalScore"></p>
+            </div>
+
+            <h1 id="endTitle">
+
+                Well done!
+
+            </h1>
+
+            <p id="finalScore">
+
+                Your score: 0
+
+            </p>
 
             <button id="restartBtn"
-                    class="primary-button">
+                    class="nav-button"
+                    type="button">
+
                 Play again
+
             </button>
 
             <button id="home"
-                    class="nav-button">
-                Choose a level
+                    class="nav-button"
+                    type="button">
+
+                Choose another level
+
             </button>
 
         </div>
 
     </section>
 
-    <noscript>
-        Please enable JavaScript to play Balloon Pop.
-    </noscript>
+
+    <!-- ==========================================
+         PRESERVE CAPITAL AND SMALL LETTERS
+         ========================================== -->
+
+    <style>
+
+        #typeInput {
+            text-transform: none !important;
+        }
+
+        #gameArea .balloon {
+            text-transform: none !important;
+        }
+
+    </style>
 
 </body>
 
