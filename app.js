@@ -1840,28 +1840,41 @@ function checkAnswer(force = false) {
 
     const balloons = getBalloons();
 
+    // Small Letters, Capital Letters and Mixed Letters
 
-    // Allow students to type 10
-    // when 1 is also visible.
+    if (selectedLevel <= 2) {
 
-    const longerMatch = balloons.some(balloon =>
+        input.value = '';
 
-        balloon.textContent.startsWith(typed)
+        for (const character of typed) {
 
-        && balloon.textContent.length > typed.length
+            if (!gameActive) break;
 
+            const matching = getBalloons().find(
+                balloon => balloon.textContent === character
+            );
+
+            if (matching) {
+                popBalloon(matching);
+            }
+        }
+
+        return;
+    }
+
+    // Numbers, Letters and Numbers, Action Words
+
+    const matching = balloons.find(
+        balloon => balloon.textContent === typed
+    );
+
+    const longerMatch = balloons.some(
+        balloon =>
+            balloon.textContent.startsWith(typed) &&
+            balloon.textContent.length > typed.length
     );
 
     if (!force && longerMatch) return;
-
-
-    // Exact case-sensitive matching.
-
-    const matching = balloons.find(
-
-        balloon => balloon.textContent === typed
-
-    );
 
     if (matching) {
 
@@ -1870,24 +1883,15 @@ function checkAnswer(force = false) {
         popBalloon(matching);
 
         return;
-
     }
 
-
-    // Clear incorrect typing automatically.
-
-    const validPrefix = balloons.some(balloon =>
-
-        balloon.textContent.startsWith(typed)
-
+    const validPrefix = balloons.some(
+        balloon => balloon.textContent.startsWith(typed)
     );
 
     if (force || !validPrefix) {
-
         input.value = '';
-
     }
-
 }
 
 
